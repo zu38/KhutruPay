@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nepali Unicode Converter | Romanized, Preeti to Unicode | KhutruPay</title>
+<meta name="description" content="Type Nepali with English letters and convert Preeti, Kantipur, Sagarmatha, PCS Nepali and Himali to Unicode and back. Free and private.">
+<link rel="canonical" href="https://www.khutrupay.com/unicode.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="unicode.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="shell nav-shell">
+    <a class="brand" href="index.html" aria-label="KhutruPay home"><img src="favicon.svg" alt=""><span>Khutru<span class="brand-accent">Pay</span></span></a>
+    <nav class="site-nav" aria-label="Main navigation"><a class="nav-current" href="index.html#tools">Tools</a><a href="index.html#faq">FAQ</a><a href="index.html#support">Support</a></nav>
+    <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch theme"><span class="theme-icon" aria-hidden="true">☾</span></button>
+  </div>
+</header>
+<main class="shell tool-main" id="main">
+  <div class="breadcrumb"><a href="index.html#tools">All tools</a><span aria-hidden="true">›</span><span>Unicode converter</span></div>
+  <div class="page-heading">
+    <div class="unicode-title-row"><span class="tool-icon unicode-icon" lang="ne">अ<span>↔</span></span><div><h1>Nepali Unicode Converter</h1><p lang="ne">नेपाली युनिकोड कन्भर्टर</p></div></div>
+    <p>Write in Nepali or convert between Unicode and legacy Nepali fonts, in real time.</p>
+  </div>
+  <section class="converter" aria-label="Text converter">
+    <div class="mode-toolbar">
+      <div class="tabs" role="group" aria-label="Conversion mode">
+        <button type="button" data-mode="roman">Romanized typing</button>
+        <button type="button" data-mode="toUni">Legacy → Unicode</button>
+        <button type="button" data-mode="toOld">Unicode → Legacy</button>
+      </div>
+      <div class="live-status"><span class="status-dot"></span> Live conversion</div>
+    </div>
+    <div id="fontRow" class="font-row" hidden><label for="font">Legacy font</label><select id="font"></select><button class="small-button" id="swap" title="Switch conversion direction">⇄ Swap direction</button></div>
+    <div class="edit-grid">
+      <div class="editor-panel">
+        <div class="editor-heading"><label for="in" id="inLabel">Input</label><div class="editor-buttons"><button class="small-button" id="sample">Example</button><button class="small-button" id="clear">Clear</button></div></div>
+        <textarea id="in" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="" aria-describedby="hint"></textarea>
+        <div class="editor-footer"><span id="inCount">0 words · 0 characters</span><span>Input text</span></div>
+      </div>
+      <div class="editor-panel output-panel">
+        <div class="editor-heading"><label for="out" id="outLabel">Output</label><select id="view" aria-label="Preview font"><option>Mukta</option><option>Noto Sans Devanagari</option><option>Noto Serif Devanagari</option><option>Kalam</option><option>Yatra One</option><option>Tiro Devanagari Hindi</option></select></div>
+        <textarea id="out" readonly placeholder="Your converted text will appear here…" aria-describedby="hint"></textarea>
+        <div class="editor-footer"><span id="count">0 words · 0 characters</span><span>Converted output</span></div>
+      </div>
+    </div>
+    <div class="converter-actions">
+      <div class="privacy-note"><span aria-hidden="true">◈</span> Your text stays on this device.</div>
+      <div class="action-buttons"><button class="button secondary" id="save" disabled>↓ Download .txt</button><button class="button primary" id="copy" disabled><span class="copy-symbol" aria-hidden="true"></span> <span id="copy-label">Copy text</span></button></div>
+    </div>
+    <p class="status-message" id="copy-status" role="status" aria-live="polite"></p>
+  </section>
+  <div class="hint-panel"><span class="hint-icon" aria-hidden="true">i</span><p id="hint"></p></div>
+  <section class="guide-layout">
+    <details class="typing-guide" id="help">
+      <summary>Romanized typing guide <span aria-hidden="true">+</span></summary>
+      <p>Use these combinations when typing with an English keyboard.</p>
+      <div class="guide-table"><table><thead><tr><th>Type</th><th>Result</th></tr></thead><tbody>
+        <tr><td>namaste</td><td lang="ne">नमस्ते</td></tr><tr><td>nepaal</td><td lang="ne">नेपाल</td></tr>
+        <tr><td>aa, ii, uu, ai, au</td><td lang="ne">आ, ई, ऊ, ऐ, औ</td></tr>
+        <tr><td>T, Th, D, Dh, N</td><td lang="ne">ट, ठ, ड, ढ, ण</td></tr>
+        <tr><td>sh, Sh, ksh, gy, tr</td><td lang="ne">श, ष, क्ष, ज्ञ, त्र</td></tr>
+        <tr><td>M, *, H</td><td lang="ne">ं, ँ, ः</td></tr><tr><td>\ (half letter)</td><td lang="ne">्</td></tr><tr><td>. (full stop)</td><td lang="ne">।</td></tr><tr><td>{KhutruPay}</td><td>Stays in English</td></tr>
+      </tbody></table></div>
+    </details>
+    <div class="related-tool"><div><h3>Design in Nepali, too.</h3><p>Turn your words into a festival poster, greeting or social graphic.</p></div><a class="text-link" href="poster.html">Open Poster Maker →</a></div>
+  </section>
+</main>
+<footer class="site-footer shell"><a class="brand footer-brand" href="index.html"><img src="favicon.svg" alt=""><span>Khutru<span class="brand-accent">Pay</span></span></a><p>Font tables from <a href="https://github.com/casualsnek/npttf2utf">npttf2utf</a> (<a href="LICENSE-fontmap.txt">GPL-3.0</a>).</p><a href="mailto:support@khutrupay.com">support@khutrupay.com</a></footer>
+<script src="fontmap.js"></script>
+<script src="convert.js"></script>
+<script src="unicode.js"></script>
+</body>
+</html>

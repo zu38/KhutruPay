@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nepali Poster Maker | Dashain, Tihar Posters | KhutruPay</title>
+<meta name="description" content="Design Nepali festival and business posters online, then download PNG, JPG or PDF.">
+<link rel="canonical" href="https://www.khutrupay.com/poster.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="poster.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="editor-header">
+ <a class="editor-brand" href="index.html" title="Back to all KhutruPay tools"><img src="favicon.svg" alt=""><span>Khutru<span class="brand-accent">Pay</span></span></a>
+ <span class="header-divider"></span>
+ <div class="document-name"><strong>Poster Maker</strong><span id="save-status" role="status">Loading editor…</span></div>
+ <div class="header-actions">
+  <button id="undo" class="icon-button" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button>
+  <button id="redo" class="icon-button" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>↷</button>
+  <span class="header-divider"></span>
+  <button id="new" title="Start with a blank canvas">＋ New</button>
+  <button id="save" title="Save editable project">Save</button>
+  <button id="open" title="Open a saved project">Open</button>
+  <button class="primary" data-go="export">↓ Download</button>
+  <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch theme"><span class="theme-icon" aria-hidden="true">☾</span></button>
+ </div>
+</header>
+<main>
+ <nav aria-label="Poster editing tools">
+  <button data-go="templates" class="on" aria-label="Templates" aria-pressed="true"><span class="rail-icon" aria-hidden="true">▦</span>Templates</button>
+  <button data-go="mine" aria-label="Upload templates" aria-pressed="false"><span class="rail-icon" aria-hidden="true">⇧</span>Uploads</button>
+  <button data-go="size" aria-label="Canvas size" aria-pressed="false"><span class="rail-icon" aria-hidden="true">⤢</span>Size</button>
+  <button data-go="add" aria-label="Add elements" aria-pressed="false"><span class="rail-icon" aria-hidden="true">＋</span>Add</button>
+  <button data-go="edit" aria-label="Edit selected element" aria-pressed="false"><span class="rail-icon" aria-hidden="true">✎</span>Edit</button>
+  <button data-go="export" aria-label="Export poster" aria-pressed="false"><span class="rail-icon" aria-hidden="true">⇩</span>Export</button>
+ </nav>
+ <aside id="side">
+  <section id="templates" class="on"><div class="panel-heading"><h2>Templates</h2><p>Choose a design to make it yours.</p></div>
+   <div class="gallery-tabs" role="group" aria-label="Template library">
+     <button type="button" id="galleryOnline" aria-pressed="false">Published</button>
+     <button type="button" id="galleryBuiltIn" class="on" aria-pressed="true">Built-in</button>
+   </div>
+   <div id="publishedGallery" hidden>
+     <div class="row"><input type="search" id="publishedSearch" aria-label="Search published templates" placeholder="Search published designs…"></div>
+     <div class="row"><select id="publishedCategory" aria-label="Published category"><option value="">All categories</option></select><button id="publishedRefresh" title="Refresh published templates">↻ Refresh</button></div>
+     <p class="published-status" id="publishedStatus" role="status" aria-live="polite"></p>
+     <div id="publishedGrid" class="published-grid"></div>
+     <button type="button" id="publishedMore" hidden>Load more</button>
+   </div>
+   <div id="builtInGallery">
+   <div class="row"><input type="search" id="q" placeholder="Search designs…" aria-label="Search templates"></div>
+   <div class="row"><select id="cat" aria-label="Template category"></select><button id="shuffle">Shuffle</button></div>
+   <p id="count" style="color:var(--mute);font-size:12px;margin-bottom:8px"></p>
+   <div id="grid"></div>
+   <div class="row" style="margin-top:10px"><button id="more">Load more templates</button></div>
+   </div>
+  </section>
+  <section id="mine"><div class="panel-heading"><h2>Uploads</h2><p>Keep your own designs and images.</p></div>
+   <h3>Upload templates</h3>
+   <div class="row"><button class="primary" id="tUpload">Upload files</button><button id="tSave">Save current poster</button></div>
+   <p style="color:var(--mute);font-size:12px">Upload PNG, JPG, SVG or PosterForge project files. You can pick many at once.</p>
+   <h3>My templates (this device)</h3><div id="myGrid" class="tgrid"></div>
+   <h3>Legacy static templates</h3><div id="siteGrid" class="tgrid"></div>
+   <div class="row" style="margin-top:10px"><button id="tExport">Download templates.json</button></div>
+   <p style="color:var(--mute);font-size:12px">To publish or remove shared designs, use your private template admin dashboard. This JSON export remains useful for backups.</p>
+  </section>
+  <section id="size"><div class="panel-heading"><h2>Canvas size</h2><p>Set the dimensions for your design.</p></div>
+   <h3>Presets</h3><div id="sizes"></div>
+   <h3>Custom size</h3>
+   <div class="row"><label>Width<input type="number" id="cw" value="1080" min="1"></label><label>Height<input type="number" id="ch" value="1350" min="1"></label></div>
+   <div class="row"><label>Unit<select id="unit"><option>px</option><option>mm</option><option>in</option></select></label><label>Print DPI<select id="dpi"><option>300</option><option>150</option><option>72</option></select></label></div>
+   <div class="row"><button class="primary" id="applySize">Apply size</button></div>
+  </section>
+  <section id="add"><div class="panel-heading"><h2>Add elements</h2><p>Build and customize your poster.</p></div>
+   <h3>Text</h3>
+   <div class="row"><button data-add="nepali">नेपाली पाठ</button></div>
+   <div class="row"><button data-add="heading">Heading</button><button data-add="sub">Subheading</button><button data-add="body">Body</button></div>
+   <h3>Shapes</h3>
+   <div class="row"><button data-add="rect">■ Box</button><button data-add="circle">● Circle</button><button data-add="triangle">▲ Triangle</button></div>
+   <div class="row"><button data-add="star">★ Star</button><button data-add="line">― Line</button><button data-add="frame">▢ Frame</button></div>
+   <h3>Photos and logos</h3>
+   <div class="row"><button id="upload">Upload image</button></div>
+   <h3>Background</h3>
+   <div class="row"><label>Color 1<input type="color" id="bg1" value="#ffffff"></label><label>Color 2<input type="color" id="bg2" value="#ff5a36"></label></div>
+   <div class="row"><button id="bgSolid">Solid</button><button id="bgGrad">Gradient</button><button id="bgImg">Photo</button></div>
+  </section>
+  <section id="edit"><div class="panel-heading"><h2>Edit element</h2><p>Change the selected object.</p></div>
+   <p id="none" style="color:var(--mute)">Tap an item on the poster to edit it. Double-tap text to type on the canvas.</p>
+   <div id="props" hidden>
+    <div id="textProps">
+     <h3>Text</h3>
+     <div class="row"><textarea id="pText" aria-label="Text content" rows="3" style="width:100%"></textarea></div>
+     <div class="row"><select id="pFont" aria-label="Text font"></select></div>
+     <div class="row"><label>Size<input type="number" id="pSize" min="1"></label><button id="pBold"><b>B</b></button><button id="pItalic"><i>I</i></button><button id="pUnder"><u>U</u></button></div>
+     <div class="row"><button data-align="left">Left</button><button data-align="center">Center</button><button data-align="right">Right</button></div>
+     <label>Letter spacing<input type="range" id="pSpace" min="-50" max="800"></label>
+     <label>Line height<input type="range" id="pLine" min="0.7" max="2" step="0.05"></label>
+    </div>
+    <h3>Style</h3>
+    <div class="row"><label>Fill<input type="color" id="pFill"></label><label>Outline<input type="color" id="pStroke"></label></div>
+    <label>Outline width<input type="range" id="pStrokeW" min="0" max="100"></label>
+    <label>Opacity<input type="range" id="pOpacity" min="0" max="1" step="0.05"></label>
+    <div class="row"><button id="pShadow">Shadow on/off</button></div>
+    <h3>Arrange</h3>
+    <div class="row"><button id="front">To front</button><button id="fwd">Forward</button></div>
+    <div class="row"><button id="bwd">Backward</button><button id="back">To back</button></div>
+    <div class="row"><button id="midX">Center ↔</button><button id="midY">Center ↕</button></div>
+    <div class="row"><button id="flipX">Flip ↔</button><button id="flipY">Flip ↕</button></div>
+    <div class="row"><button id="dup">Duplicate</button><button id="lock">Lock</button><button id="del">Delete</button></div>
+   </div>
+   <div class="row" style="margin-top:10px"><button id="unlockAll">Unlock all</button></div>
+  </section>
+  <section id="export"><div class="panel-heading"><h2>Export design</h2><p>Download your finished poster.</p></div>
+   <h3>Download</h3>
+   <div class="row"><label>Format<select id="fmt"><option value="png">PNG</option><option value="jpeg">JPG</option><option value="pdf">PDF</option></select></label>
+   <label>Scale<select id="scale"><option value="1">1×</option><option value="2">2×</option><option value="0.5">0.5×</option></select></label></div>
+   <p id="outSize" style="color:var(--mute);margin-bottom:8px"></p>
+   <div class="row"><button class="primary" id="download">Download poster</button></div>
+  </section>
+ </aside>
+ <div id="center">
+  <div class="workspace-title"><span><strong>Design canvas</strong></span><span class="workspace-help">Select an object to edit · Double-click text to type</span></div>
+  <div id="stage"><div id="wrap"><canvas id="c" aria-label="Editable poster canvas"></canvas></div></div>
+  <div id="canvas-status"><div id="info"></div><div id="zoombar"><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit canvas">Fit</button><button id="zin" aria-label="Zoom in">+</button></div></div>
+ </div>
+</main>
+<div id="msg" role="status" aria-live="polite"></div>
+<input type="file" id="fTpl" accept="image/*,.json" multiple hidden><input type="file" id="fImg" accept="image/*" hidden><input type="file" id="fBg" accept="image/*" hidden><input type="file" id="fProj" accept=".json" hidden>
+<script src="assets/fabric.min.js"></script>
+<script src="assets/jspdf.umd.min.js"></script>
+<script src="template-config.js"></script>
+<script src="poster.js"></script>
+<script src="published-gallery.js"></script>
+</body>
+</html>
