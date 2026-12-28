@@ -34,6 +34,7 @@
   <button data-go="templates" class="on" aria-label="Templates" aria-pressed="true"><span class="rail-icon" aria-hidden="true">▦</span>Templates</button>
   <button data-go="mine" aria-label="Upload templates" aria-pressed="false"><span class="rail-icon" aria-hidden="true">⇧</span>Uploads</button>
   <button data-go="size" aria-label="Canvas size" aria-pressed="false"><span class="rail-icon" aria-hidden="true">⤢</span>Size</button>
+  <button data-go="graphics" aria-label="Graphics library" aria-pressed="false"><span class="rail-icon" aria-hidden="true">✦</span>Graphics</button>
   <button data-go="add" aria-label="Add elements" aria-pressed="false"><span class="rail-icon" aria-hidden="true">＋</span>Add</button>
   <button data-go="edit" aria-label="Edit selected element" aria-pressed="false"><span class="rail-icon" aria-hidden="true">✎</span>Edit</button>
   <button data-go="export" aria-label="Export poster" aria-pressed="false"><span class="rail-icon" aria-hidden="true">⇩</span>Export</button>
@@ -75,10 +76,28 @@
    <div class="row"><label>Unit<select id="unit"><option>px</option><option>mm</option><option>in</option></select></label><label>Print DPI<select id="dpi"><option>300</option><option>150</option><option>72</option></select></label></div>
    <div class="row"><button class="primary" id="applySize">Apply size</button></div>
   </section>
+  <section id="graphics"><div class="panel-heading"><h2>Graphics</h2><p>Search vectors, icons and decorative elements.</p></div>
+   <div class="row"><input type="search" id="graphicsSearch" aria-label="Search graphics" placeholder="Search icons, flowers, festival…"></div>
+   <div class="row"><select id="graphicsCategory" aria-label="Graphic category"><option value="">All categories</option></select><button type="button" id="graphicsRefresh" title="Refresh Drive graphics">↻ Refresh</button></div>
+   <div class="graphics-styles" role="group" aria-label="Graphic style">
+     <button type="button" data-graphic-style="" aria-pressed="true" class="on">All</button>
+     <button type="button" data-graphic-style="Illustration" aria-pressed="false">Art</button>
+     <button type="button" data-graphic-style="Outline" aria-pressed="false">Outline</button>
+     <button type="button" data-graphic-style="Filled" aria-pressed="false">Filled</button>
+     <button type="button" data-graphic-style="Custom" aria-pressed="false">Custom</button>
+   </div>
+   <div class="graphics-status-row"><p id="graphicsStatus" role="status" aria-live="polite">Open the library to load graphics.</p><button type="button" id="graphicsUpload">＋ SVG</button></div>
+   <div id="graphicsGrid" class="graphics-grid" aria-label="Graphics results"></div>
+   <button type="button" id="graphicsMore" hidden>Load more graphics</button>
+   <p class="graphics-credit">Icons: Tabler (MIT). Illustrations: KhutruPay. Select a graphic to add it to your canvas.</p>
+   <input type="file" id="graphicsFile" accept=".svg,image/svg+xml" hidden>
+  </section>
   <section id="add"><div class="panel-heading"><h2>Add elements</h2><p>Build and customize your poster.</p></div>
    <h3>Text</h3>
    <div class="row"><button data-add="nepali">नेपाली पाठ</button></div>
    <div class="row"><button data-add="heading">Heading</button><button data-add="sub">Subheading</button><button data-add="body">Body</button></div>
+   <h3>Graphics</h3>
+   <div class="row"><button data-go="graphics">Browse vector graphics →</button></div>
    <h3>Shapes</h3>
    <div class="row"><button data-add="rect">■ Box</button><button data-add="circle">● Circle</button><button data-add="triangle">▲ Triangle</button></div>
    <div class="row"><button data-add="star">★ Star</button><button data-add="line">― Line</button><button data-add="frame">▢ Frame</button></div>
@@ -101,8 +120,9 @@
      <label>Line height<input type="range" id="pLine" min="0.7" max="2" step="0.05"></label>
     </div>
     <h3>Style</h3>
-    <div class="row"><label>Fill<input type="color" id="pFill"></label><label>Outline<input type="color" id="pStroke"></label></div>
-    <label>Outline width<input type="range" id="pStrokeW" min="0" max="100"></label>
+    <div id="graphicProps" hidden><h3>Graphic colors</h3><div id="graphicPalette" class="graphics-palette"></div><p id="graphicPaletteHint" class="graphics-credit"></p></div>
+    <div class="row" id="basicPaint"><label>Fill<input type="color" id="pFill"></label><label>Outline<input type="color" id="pStroke"></label></div>
+    <label id="basicStrokeWidth">Outline width<input type="range" id="pStrokeW" min="0" max="100"></label>
     <label>Opacity<input type="range" id="pOpacity" min="0" max="1" step="0.05"></label>
     <div class="row"><button id="pShadow">Shadow on/off</button></div>
     <h3>Arrange</h3>
@@ -135,5 +155,6 @@
 <script src="template-config.js"></script>
 <script src="poster.js"></script>
 <script src="published-gallery.js"></script>
+<script src="graphics-library.js"></script>
 </body>
 </html>

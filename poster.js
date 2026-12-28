@@ -161,7 +161,7 @@ fabric.Text.prototype.objectCaching=false;fabric.Textbox.prototype.objectCaching
 fabric.Object.prototype.set({transparentCorners:false,cornerColor:'#2c8a64',cornerStyle:'circle',borderColor:'#2c8a64',cornerSize:11,touchCornerSize:28});
 const canvas=new fabric.Canvas('c',{preserveObjectStacking:true,enableRetinaScaling:true,backgroundColor:'#fff'});
 let hist=[],at=-1,busy=false,saveT;
-const snapshot=()=>JSON.stringify({W,H,DPI,c:canvas.toJSON(['locked'])});
+const snapshot=()=>JSON.stringify({W,H,DPI,c:canvas.toJSON(['locked','kpGraphic','kpGraphicName'])});
 function record(){if(busy)return;clearTimeout(saveT);saveT=setTimeout(commit,150)}
 function commit(){clearTimeout(saveT);const s=snapshot();if(s===hist[at])return;hist=hist.slice(0,at+1);hist.push(s);if(hist.length>40)hist.shift();at=hist.length-1;buttons();try{localStorage.setItem('posterforge',s);$('save-status').textContent='Saved on this device'}catch(e){$('save-status').textContent='Not saved locally — use Save'}}
 function buttons(){$('undo').disabled=at<=0;$('redo').disabled=at>=hist.length-1}
@@ -254,7 +254,7 @@ function go(id,force=false){const s=$('side'),was=$(id).classList.contains('on')
  s.classList.toggle('closed',!force&&was&&innerWidth<761);
  document.querySelectorAll('section').forEach(e=>e.classList.toggle('on',e.id===id));
  document.querySelectorAll('nav button').forEach(e=>{const active=e.dataset.go===id;e.classList.toggle('on',active);e.setAttribute('aria-pressed',active)});
- s.scrollTop=0;outInfo();if(innerWidth<761)setTimeout(fit,0)}
+ s.scrollTop=0;outInfo();if(id==='graphics'&&!s.classList.contains('closed'))window.KPGraphics?.open();if(innerWidth<761)setTimeout(fit,0)}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go,!!b.closest('header')));
 
 /* ---------- adding things ---------- */
@@ -283,7 +283,7 @@ FONTS.forEach(f=>$('pFont').add(new Option(f)));
 const hex=c=>typeof c==='string'&&c[0]==='#'&&c.length===7?c:'#000000';
 const selected=()=>canvas.getActiveObjects();
 function showProps(){
- const o=canvas.getActiveObject();$('props').hidden=!o;$('none').hidden=!!o;if(!o)return;
+ const o=canvas.getActiveObject();$('props').hidden=!o;$('none').hidden=!!o;if(!o)return;window.KPGraphics?.showColors(o);
  const isText=o.type==='textbox';$('textProps').hidden=!isText;
  if(isText){$('pText').value=o.text;$('pFont').value=o.fontFamily;$('pSize').value=Math.round(o.fontSize*o.scaleY);$('pSpace').value=o.charSpacing;$('pLine').value=o.lineHeight}
  $('pFill').value=hex(o.fill);$('pStroke').value=hex(o.stroke);$('pStrokeW').value=o.stroke?o.strokeWidth/(Math.min(W,H)/1000):0;$('pOpacity').value=o.opacity;
@@ -308,7 +308,7 @@ $('front').onclick=()=>order('bringToFront');$('fwd').onclick=()=>order('bringFo
 function centre(x){const o=canvas.getActiveObject();if(!o)return;const p=o.getCenterPoint();o.setPositionByOrigin(new fabric.Point(x?W/2:p.x,x?p.y:H/2),'center','center');o.setCoords();canvas.requestRenderAll();record()}
 $('midX').onclick=()=>centre(true);$('midY').onclick=()=>centre(false);
 $('flipX').onclick=()=>change(o=>({flipX:!o.flipX}));$('flipY').onclick=()=>change(o=>({flipY:!o.flipY}));
-function duplicate(){const list=selected();if(!list.length)return;commit();canvas.discardActiveObject();list.forEach(o=>o.clone(c=>{c.set({left:o.left+W*.03,top:o.top+W*.03});canvas.add(c);if(list.length===1)canvas.setActiveObject(c);record()}))}
+function duplicate(){const list=selected();if(!list.length)return;commit();canvas.discardActiveObject();list.forEach(o=>o.clone(c=>{c.set({left:o.left+W*.03,top:o.top+W*.03});canvas.add(c);if(list.length===1)canvas.setActiveObject(c);record()},['locked','kpGraphic','kpGraphicName']))}
 function remove(){const list=selected();if(!list.length)return;commit();canvas.discardActiveObject();canvas.remove(...list);canvas.requestRenderAll();commit()}
 function setLock(o,v){o.set({locked:v,selectable:!v,evented:!v})}
 $('dup').onclick=duplicate;$('del').onclick=remove;
