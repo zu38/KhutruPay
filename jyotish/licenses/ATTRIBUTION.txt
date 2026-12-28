@@ -1,0 +1,27 @@
+KHUTRUPAY JYOTISH — THIRD-PARTY ATTRIBUTIONS
+
+Astronomy Engine 2.1.19, Don Cross; MIT license.
+https://github.com/cosinekitty/astronomy
+Included unmodified browser build; license in Astronomy-Engine.txt and vendor/astronomy.js.
+
+Bikram Sambat month lengths: nepali-date-converter 3.4.2, Subesh Bhandari and contributors; MIT. The month table was extracted as a numerical array, with the 2000 BS anchor of 1943-04-14.
+https://github.com/subeshb1/Nepali-Date
+License: Nepali-Date.txt
+
+Geographic place records: GeoNames (https://www.geonames.org), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Nepal: https://download.geonames.org/export/dump/NP.zip (2026-12-28 snapshot); worldwide: cities.json 1.1.67 (https://github.com/lutangar/cities.json), based on GeoNames. Records filtered to populated places, simplified names/coordinates/aliases/administrative area, sorted and sharded by search prefix; Nepal records replace worldwide Nepal rows. Some common Nepali search aliases added. Rounded coordinates are city/village reference points, not verified individual birth addresses. No warranty.
+License: GeoNames-CC-BY-4.0.txt
+
+tz-lookup 6.1.25, The Dark Sky Company; CC0-1.0. https://github.com/darkskyapp/tz-lookup
+License: TZ-Lookup.txt
+
+Moment 2.31.0 and Moment Timezone 0.6.6 (including IANA Time Zone Database), MIT.
+https://momentjs.com/ and https://momentjs.com/timezone/
+IANA data: https://www.iana.org/time-zones
+Licenses: Moment.txt, Moment-Timezone.txt
+
+Swiss Ephemeris was used only as an independent reference test engine. Its software and data are NOT distributed in this upgrade. Numerical reference test fixtures are included for comparison.
+
+The birth record is not submitted to a third-party API. All bundled libraries are local assets. The server may log normal static asset requests.
+
+Traditional interpretation text and site code were created for KhutruPay. No claim of scientific validity or guaranteed future outcomes is made.

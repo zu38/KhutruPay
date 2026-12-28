@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Nepali Kundali & Jyotish | KhutruPay</title>
+<meta name="description" content="Calculate your Vedic birth chart, Janma Rashi, Nakshatra, Vimshottari Dasha, planetary transits and traditional interpretations in Nepali or English.">
+<link rel="canonical" href="https://www.khutrupay.com/jyotish.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="jyotish/jyotish.css">
+<script src="app.js" defer></script>
+<script src="jyotish/vendor/astronomy.js" defer></script><script src="jyotish/vendor/moment.js" defer></script><script src="jyotish/vendor/moment-timezone.js" defer></script><script src="jyotish/vendor/tz-lookup.js" defer></script>
+<script src="jyotish/bs-calendar.js" defer></script><script src="jyotish/core.js" defer></script><script src="jyotish/content.js" defer></script><script src="jyotish/ui.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#birthForm">Skip to birth details</a>
+<header class="site-header"><div class="shell nav-shell jy-nav">
+ <a class="brand" href="index.html"><img src="favicon.svg" alt=""><span>Khutru<span class="brand-accent">Pay</span></span></a>
+ <div class="jy-nav-right"><a href="index.html#tools" class="jy-home" data-t="home">All tools</a><div class="language" role="group" aria-label="Language"><button type="button" id="langEn" class="on" aria-pressed="true">English</button><button type="button" id="langNe" aria-pressed="false" lang="ne">नेपाली</button></div><button class="theme-toggle" type="button" aria-label="Toggle theme"><span class="theme-icon" aria-hidden="true">☾</span></button></div>
+</div></header>
+<main class="shell jy-main">
+ <section class="jy-intro" id="intro">
+  <div class="jy-hero-copy"><div class="jy-tag" data-t="badge">Free · Private · No sign-up</div><h1 data-t="title">Discover your birth chart</h1><p data-t="subtitle">Your Kundali, explained simply.</p>
+   <div class="jy-orbit" aria-hidden="true"><div class="orb-ring r1"></div><div class="orb-ring r2"></div><div class="orb-ring r3"></div><span class="orb-sun">☉</span><span class="orb-star star-a">✦</span><span class="orb-star star-b">✧</span><span class="orb-star star-c">✦</span><span class="orb-node planet-a"></span><span class="orb-node planet-b"></span><span class="orb-node planet-c"></span><span class="orbit-label">ॐ</span></div>
+   <div class="jy-method-mini"><h2 data-t="methodTitle">How it works</h2><ul id="methodItems"></ul><a class="text-link" href="#method" data-t="moreMethod">Calculation methods & sources</a></div>
+  </div>
+  <form class="birth-form" id="birthForm" autocomplete="off" novalidate>
+   <h2 data-t="formTitle">Enter your birth details</h2><p class="form-note" data-t="formNote">Use the date and local time recorded at your birthplace.</p>
+   <fieldset class="form-group"><legend data-t="calendar">Calendar</legend><div class="seg" id="calToggle"><button type="button" data-cal="bs" class="on" aria-pressed="true" data-t="bs">Bikram Sambat (BS)</button><button type="button" data-cal="ad" aria-pressed="false" data-t="ad">Gregorian (AD)</button></div></fieldset>
+   <fieldset class="form-group"><legend data-t="date">Date of birth</legend><div class="date-row"><label><span data-t="year">Year</span><input id="birthYear" inputmode="numeric" maxlength="4" required placeholder="2055"></label><label><span data-t="month">Month</span><select id="birthMonth" required></select></label><label><span data-t="day">Day</span><input id="birthDay" inputmode="numeric" required maxlength="2" placeholder="15"></label></div><p class="micro" id="dateRange"></p><p class="date-conversion" id="dateConversion" aria-live="polite"></p></fieldset>
+   <div class="form-group"><label for="birthTime" data-t="time">Birth time (local)</label><input id="birthTime" type="time" required step="1"><p class="micro" data-t="timeHelp">Use the recorded local time.</p><label class="check"><input type="checkbox" id="unknownTime"><span data-t="unknown">I do not know the exact birth time</span></label></div>
+   <div class="form-group location-group"><label for="placeSearch" data-t="place">Birthplace</label><div class="search-control"><span aria-hidden="true">⌕</span><input id="placeSearch" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="placeResults" data-ph="placePlaceholder" placeholder="Search a city or village"></div><div id="placeResults" role="listbox" hidden></div><p class="micro" id="placeStatus" aria-live="polite" data-t="placeHelp">Choose the correct place.</p><div id="selectedPlace" class="selected-place" hidden></div>
+   <details id="manualDetails" class="manual"><summary data-t="manual">Enter coordinates / adjust time zone</summary><div class="coord-row"><label><span data-t="lat">Latitude</span><input id="latitude" inputmode="decimal" placeholder="27.7172"></label><label><span data-t="lon">Longitude</span><input id="longitude" inputmode="decimal" placeholder="85.324"></label></div><label><span data-t="zone">IANA time zone</span><input id="timezone" placeholder="Asia/Kathmandu" list="zones" spellcheck="false"></label><datalist id="zones"></datalist><p class="micro" data-t="zoneHelp">Confirm the estimated time zone.</p></details></div>
+   <div id="foldOptions" class="fold-box" hidden><p data-t="fold">This time occurred twice. Select one.</p><div id="foldChoices"></div></div>
+   <p class="form-error" id="formError" role="alert" hidden></p>
+   <button class="button primary generate" id="generate" type="submit"><span data-t="generate">Generate my Kundali</span><span aria-hidden="true">→</span></button>
+   <p class="privacy-line"><span aria-hidden="true">◇</span><span data-t="privacy">Your birth details are processed on your device.</span></p>
+  </form>
+ </section>
+ <aside class="traditional-note"><span aria-hidden="true">ⓘ</span><p data-t="traditional"></p></aside>
+ <section id="results" hidden aria-live="off"></section>
+ <section class="method-section" id="method"><h2 data-t="method">Methods & limitations</h2><div id="methodText"></div><p class="micro" data-t="dataSource"></p></section>
+</main>
+<footer class="site-footer shell"><a class="brand footer-brand" href="index.html"><img src="favicon.svg" alt=""><span>Khutru<span class="brand-accent">Pay</span></span></a><p>© 2026 KhutruPay · <span data-t="brand">KhutruPay Jyotish</span></p><a href="index.html#tools" data-t="home">All tools</a></footer>
+</body></html>
