@@ -1,9 +1,4 @@
-/*
- * ONE-TIME SETUP: after deploying the two Google Apps Script projects,
- * paste their /exec URLs here and upload this file to GitHub Pages.
- * Do not put passwords, OAuth tokens, or private credentials in this file.
- */
 window.KHUTRUPAY_TEMPLATES = {
-  publicUrl: "",
-  adminUrl: ""
+  publicUrl: "https://script.google.com/macros/s/AKfycbybPoG8m9YSGMBCpzRkwFDVNn9Et55JF-IkyoH9ZR9xrQ_6ouFIt8qIfj3Z07boWmHA/exec",
+  adminUrl: "https://script.google.com/macros/s/AKfycbxMNgRnVi1cG5oD24jiSWHlTG_IltCBCWV4Elb1Ldsbpi9xDVUnhnVN0091iAe1dv-Y/exec"
 };
