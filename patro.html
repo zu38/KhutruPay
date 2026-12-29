@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ne">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>नेपाली पात्रो — Nepali Calendar & Panchang | KhutruPay</title>
+<meta name="description" content="Free Nepali Patro with Bikram Sambat and English dates, daily Panchang, Tithi, festivals, published holiday dates, Puja and Rudri observance finder, and BS/AD converter.">
+<link rel="canonical" href="https://www.khutrupay.com/patro.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="patro/patro.css?v=1">
+<script src="app.js" defer></script>
+<script src="jyotish/vendor/astronomy.js" defer></script><script src="jyotish/vendor/moment.js" defer></script><script src="jyotish/vendor/moment-timezone.js" defer></script>
+<script src="jyotish/bs-calendar.js" defer></script><script src="jyotish/core.js" defer></script><script src="jyotish/content.js" defer></script>
+<script src="patro/annual-events.js" defer></script><script src="patro/events.js?v=1" defer></script><script src="patro/core.js?v=1" defer></script><script src="patro/ui.js?v=1" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main" data-t="skip">पात्रोमा जानुहोस्</a>
+<header class="site-header"><div class="shell nav-shell patro-nav">
+<a class="brand" href="index.html"><img src="favicon.svg" alt=""><span>Khutru<span class="brand-accent">Pay</span></span></a>
+<nav class="patro-toplinks" aria-label="Navigation"><a href="index.html#tools" data-t="tools">सबै उपकरण</a><a href="jyotish.html" data-t="jyotish">कुण्डली / ज्योतिष</a></nav>
+<div class="patro-nav-right"><div class="patro-seg lang-switch" role="group" aria-label="Language"><button id="langNe" type="button" aria-pressed="true">नेपाली</button><button id="langEn" type="button" aria-pressed="false">English</button></div><button class="theme-toggle" type="button" aria-label="Toggle theme"><span class="theme-icon" aria-hidden="true">☾</span></button></div>
+</div></header>
+<main id="main" class="shell patro-main">
+<section class="patro-heading"><div><span class="patro-kicker" data-t="kicker">खुत्रुपे पात्रो</span><h1 data-t="title">नेपाली पात्रो</h1><p data-t="subtitle">विक्रम संवत्, दैनिक पञ्चाङ्ग, चाडपर्व र पूजा–व्रतका दिन एउटै ठाउँमा।</p></div><div class="city-control"><label for="city" data-t="location">पञ्चाङ्ग स्थान</label><select id="city"></select><small data-t="zone">नेपाल समय · Asia/Kathmandu</small></div></section>
+<section class="today-strip" id="todayStrip" aria-label="Today"></section>
+<section class="patro-workspace" aria-label="Calendar">
+<div class="calendar-panel card-panel">
+<div class="cal-toolbar">
+<div><h2 id="monthTitle"></h2><p id="monthSubtitle"></p></div>
+<div class="cal-controls"><button class="icon-btn" type="button" id="prev" aria-label="Previous month">‹</button><button class="button secondary today-btn" type="button" id="today" data-t="today">आज</button><button class="icon-btn" type="button" id="next" aria-label="Next month">›</button></div>
+</div>
+<div class="cal-selectors"><div class="patro-seg" role="group" aria-label="Calendar system"><button type="button" id="calBS">वि.सं.</button><button type="button" id="calAD">AD</button></div><label class="sr-only" for="year" data-t="year">वर्ष</label><select id="year"></select><label class="sr-only" for="month" data-t="month">महिना</label><select id="month"></select><button type="button" id="print" class="mini-btn" data-t="print">प्रिन्ट</button></div>
+<div id="weekdays" class="weekdays"></div>
+<div id="calendarGrid" class="calendar-grid" aria-label="Month days"></div>
+<div class="calendar-key" id="calendarKey"></div>
+<p class="cal-note" data-t="monthNote">तिथि सूर्योदयमा आधारित छ। चाडपर्वको अनुमान र प्रकाशित मिति छुट्टाछुट्टै चिनाइएको छ।</p>
+</div>
+<aside id="selectedDay" class="day-panel card-panel" aria-live="polite"></aside>
+</section>
+<div class="below-grid">
+<section class="card-panel agenda-panel" id="eventsPanel">
+<div class="panel-heading"><div><h2 data-t="events">यस महिनाका चाडपर्व</h2><p id="agendaCount"></p></div><button type="button" class="mini-btn" id="exportIcs" data-t="export">ICS डाउनलोड</button></div>
+<div class="agenda-tools"><div id="filters" class="filter-row" role="group" aria-label="Filter events"></div><div class="event-search"><label class="sr-only" for="eventSearch" data-t="search">चाडपर्व खोज्नुहोस्</label><input id="eventSearch" type="search" data-ph="search" placeholder="चाडपर्व खोज्नुहोस्"><button id="searchYear" type="button" class="mini-btn" data-t="yearSearch">वर्षभरि खोज्नुहोस्</button></div></div>
+<div id="agenda" class="agenda-list"></div>
+<div id="yearResults" hidden></div>
+</section>
+<section class="card-panel tools-panel">
+<div class="panel-heading"><div><h2 data-t="ritual">पूजा तथा व्रत दिन खोज्नुहोस्</h2><p data-t="ritualSub">छानिएको दिनदेखि परम्परागत अवसरहरू</p></div></div>
+<div class="ritual-form"><label for="ritualType" data-t="ritualType">पूजाको प्रकार</label><select id="ritualType"></select><div id="tithiPickWrap" hidden><label for="tithiPick" data-t="tithi">तिथि</label><select id="tithiPick"></select></div><p id="ritualNote" class="subtle"></p><label for="ritualRange" data-t="days">अवधि</label><div class="form-inline"><select id="ritualRange"><option value="30">30 days</option><option value="60">60 days</option></select><button class="button primary" id="findRitual" type="button" data-t="find">खोज्नुहोस्</button></div></div>
+<div id="ritualResults" aria-live="polite"></div>
+<div class="converter"><h2 data-t="converter">मिति रूपान्तरण</h2><p class="subtle" data-t="converterSub">वि.सं. ↔ ई.सं.</p><div class="patro-seg" role="group" aria-label="Input calendar"><button id="convertBS" type="button">वि.सं.</button><button id="convertAD" type="button">AD</button></div><div class="convert-row"><label><span data-t="year">वर्ष</span><input id="cy" type="number" inputmode="numeric"></label><label><span data-t="month">महिना</span><select id="cm"></select></label><label><span data-t="day">गते</span><input id="cd" type="number" inputmode="numeric" min="1" max="32"></label></div><div class="convert-actions"><button id="convert" class="button primary" type="button" data-t="convert">रूपान्तरण</button><button id="goConverted" class="mini-btn" type="button" disabled data-t="openDate">पात्रोमा हेर्नुहोस्</button></div><div id="conversionResult" class="conversion-result" aria-live="polite"></div></div>
+</section>
+</div>
+<section class="card-panel sources-panel"><details><summary data-t="sourceTitle">पात्रोको गणना, स्रोत र सीमाहरू</summary><div class="source-body"><p data-t="sourceText"></p><p data-t="sourceRule"></p><p data-t="sourceRitual"></p><p data-t="sourceRange"></p><h3 data-t="publishedTitle">प्रकाशित मिति र स्रोतहरू</h3><div id="sourceLinks"></div><h3 data-t="pendingTitle">सरकारी/स्थानीय घोषणा आवश्यक हुने पर्व</h3><p id="pending"></p></div></details></section>
+</main>
+<footer class="site-footer shell"><a class="brand footer-brand" href="index.html"><img src="favicon.svg" alt=""><span>Khutru<span class="brand-accent">Pay</span></span></a><p data-t="footer">नेपालका लागि बनाइएको।</p><a href="mailto:support@khutrupay.com">support@khutrupay.com</a></footer>
+<noscript>Enable JavaScript to calculate the Patro and Panchang.</noscript>
+</body></html>
