@@ -1,8 +1,11 @@
 (() => {
 'use strict';
 const $=id=>document.getElementById(id), $$=s=>Array.from(document.querySelectorAll(s)),K=window.KPAstro,M=window.moment;
-let lastError='',lang='en',cal='bs',place=null,placeMatches=[],searchToken=0,searchTimer,activeOption=-1,foldKey='',report=null,tab='overview',chartId='d1',chartHouse=1,planetFocus='Sun',mdIndex=0,adIndex=0,dashaDate='',outlookDays=1,outlookDate='',transitCache=new Map(),locationPromise=null,shards=new Map();
-const tabs=['overview','charts','planets','houses','dasha','yogas','transits','reading'];
+let lastError='',lang='en',cal='bs',place=null,placeMatches=[],searchToken=0,searchTimer,activeOption=-1,foldKey='',report=null,readingModel=null,tab='sanskrit',chartId='d1',chartHouse=1,planetFocus='Sun',mdIndex=0,adIndex=0,dashaDate='',outlookDays=1,outlookDate='',transitCache=new Map(),locationPromise=null,shards=new Map();
+const tabs=['sanskrit','answers','overview','charts','planets','houses','dasha','yogas','transits','reading'];
+const plusLabels={en:{sanskrit:'Sanskrit report',answers:'Detailed reading'},ne:{sanskrit:'संस्कृत जन्मपत्रिका',answers:'विस्तृत व्याख्या'}};
+const tabLabel=id=>plusLabels[lang][id]||tr(id);
+const sectionVisible=id=>tab===id||(tab==='sanskrit'&&id==='answers');
 const sym={Sun:'☉',Moon:'☽',Mars:'♂',Mercury:'☿',Jupiter:'♃',Venus:'♀',Saturn:'♄',Rahu:'☊',Ketu:'☋'};
 const T=()=>KPText[lang],tr=(key,args={})=>{let x=T()[key]??key;return typeof x==='string'?x.replace(/\{(\w+)\}/g,(_,k)=>args[k]??''):x};
 const h=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -108,7 +111,7 @@ function readForm(){
 $('birthForm').addEventListener('submit',e=>{
  e.preventDefault();clearError();let input;try{input=readForm()}catch(err){formError(KPText[lang][err.message]?err.message:'loadError');return}
  const b=$('generate');b.disabled=true;b.querySelector('span').textContent=tr('calculating');
- setTimeout(()=>{try{report=K.compute(input);tab='overview';chartId=report.charts[0].id;chartHouse=1;planetFocus='Sun';let a=K.activeDasha(report.dashas,Date.now());mdIndex=a?.md??0;adIndex=a?.ai??0;dashaDate=ymd(localParts(Date.now(),input.zone));outlookDays=1;outlookDate=ymd(localParts(Date.now(),input.zone));transitCache.clear();renderReport(true)}
+ setTimeout(()=>{try{report=K.compute(input);readingModel=KPReading.build(report,Date.now());tab='sanskrit';chartId=report.charts[0].id;chartHouse=1;planetFocus='Sun';let a=K.activeDasha(report.dashas,Date.now());mdIndex=a?.md??0;adIndex=a?.ai??0;dashaDate=ymd(localParts(Date.now(),input.zone));outlookDays=1;outlookDate=ymd(localParts(Date.now(),input.zone));transitCache.clear();renderReport(true)}
  catch(err){console.error(err);formError('loadError')}finally{b.disabled=false;b.querySelector('span').textContent=tr('generate')}},20)
 });
 function locReport(){return report.input.placeRow?nameOf(report.input.placeRow)+', '+locLabel(report.input.placeRow):report.input.location}
@@ -116,7 +119,7 @@ function table(headers,rows,classes=[]){return '<div class="table-wrap"><table c
 function kv(rows){return '<dl class="kv">'+rows.map(([key,val])=>'<dt>'+h(key)+'</dt><dd>'+h(val??'—')+'</dd>').join('')+'</dl>'}
 function box(title,body){return '<div class="report-box"><h3>'+h(title)+'</h3>'+body+'</div>'}
 const lead=(title,desc)=>'<h2>'+h(title)+'</h2><p class="section-lead">'+h(desc)+'</p>';
-function section(id,body){return '<section class="report-section" id="section-'+id+'" data-section="'+id+'"'+(tab!==id?' hidden':'')+'>'+body+'</section>'}
+function section(id,body){return '<section class="report-section" id="section-'+id+'" data-section="'+id+'"'+(!sectionVisible(id)?' hidden':'')+'>'+body+'</section>'}
 function summary(){
  const r=report,i=r.input,p=r.pc,a=K.activeDasha(r.dashas,Date.now()),rashi=r.moon,solar=r.lastSunrise!=null?M.tz(r.lastSunrise,i.zone).day():null;
  const cards=[[tr('asc'),r.asc?S(r.asc.sign):tr('none'),r.asc?num(r.asc.degree,2)+'°':tr('housesUnavailable')],[tr('moon'),S(rashi.sign),num(rashi.degree,2)+'°'],[tr('nak'),T().nakNames[rashi.nak],tr('pada')+' '+num(rashi.pada)],[tr('currentDasha'),a?P(a.maha.lord):tr('none'),a?P(a.antara.lord)+' · '+tr('antara'):'']];
@@ -203,25 +206,27 @@ function renderTransits(){
  (t.events.length?table([tr('planet'),tr('from'),tr('to'),tr('eventDate')],t.events.map(e=>[h(P(e.name)),h(S(e.from)),h(S(e.to)),h(dualDate(e.at,report.input.zone,true))])):'<p class="section-lead">'+D('noChanges')+'</p>')+'<p class="micro">'+D('approxTimes')+'</p>';
  }catch(err){console.error(err);el.innerHTML='<p class="report-warning">'+D('dateOut')+'</p>'}
 }
-function showTab(id){tab=id;$$('[data-section]').forEach(e=>e.hidden=e.dataset.section!==id);$$('[data-tab]').forEach(b=>{const active=b.dataset.tab===id;b.classList.toggle('on',active);b.setAttribute('aria-selected',String(active))});if(id==='transits'&&!$('transitContent').querySelector('table'))renderTransits()}
+function showTab(id){if(!tabs.includes(id))return;tab=id;$$('[data-section]').forEach(e=>e.hidden=!sectionVisible(e.dataset.section));$$('[data-tab]').forEach(b=>{const active=b.dataset.tab===id;b.classList.toggle('on',active);b.setAttribute('aria-selected',String(active))});if(id==='transits'&&!$('transitContent').querySelector('table'))renderTransits()}
 function boundaryWarning(){
  const close=(x,step)=>Math.min(K.norm(x)%step,step-K.norm(x)%step)<2/60;
  return report.planet.some(p=>close(p.lon,30)||close(p.lon,K.NAK/4)||close(p.lon,3)||close(p.lon,30/9)||Math.abs(p.speed)<.002)||(report.asc&&[30,3,30/9].some(step=>close(report.asc.lon,step)))
 }
 function renderReport(scroll){
  const e=$('results');e.hidden=false;
- const r=report,head='<div class="report-header"><div><h1>'+D('resultTitle')+'</h1><p class="report-sub">'+h(locReport())+' · '+h(dualDate(r.input.utc,r.input.zone,!r.input.unknown))+'</p></div><div class="report-actions"><button type="button" class="button secondary" id="editBirth">'+D('edit')+'</button><button type="button" class="button primary" id="printReport">'+D('print')+'</button></div></div>';
+ const r=report,head='<div class="report-header"><div><h1 lang="sa">जन्मकुण्डली</h1><p class="report-sub">'+h(lang==='ne'?'पहिले मूल संस्कृत जन्मपत्रिका, त्यसपछि तपाईंले रोजेको भाषामा विस्तृत व्याख्या।':'Your original Sanskrit birth record, followed by a detailed explanation in your selected language.')+'</p></div><div class="report-actions"><button type="button" class="button secondary" id="editBirth">'+D('edit')+'</button><button type="button" class="button primary" id="printReport">'+D('print')+'</button></div></div>';
  const warns=(r.input.unknown?'<p class="report-warning">'+D('uncertain')+'</p>':'')+(boundaryWarning()?'<p class="report-warning">'+D('boundary')+'</p>':'');
- const nav='<nav class="report-tabs" role="tablist" aria-label="'+h(tr('navigate'))+'">'+tabs.map(x=>'<button type="button" role="tab" data-tab="'+x+'" aria-controls="section-'+x+'" aria-selected="'+(x===tab)+'" class="'+(x===tab?'on':'')+'">'+D(x)+'</button>').join('')+'</nav>';
- e.innerHTML=head+warns+nav+section('overview',summary())+section('charts',charts())+section('planets',planets())+section('houses',houses())+section('dasha',dasha())+section('yogas',yogas())+section('transits',transits())+section('reading',life())+'<p class="print-only print-footer">'+D('disclaimer')+' · KhutruPay.com · Astronomy Engine / Lahiri / GeoNames</p>';
+ const nav='<nav class="report-tabs" role="tablist" aria-label="'+h(tr('navigate'))+'">'+tabs.map(x=>'<button type="button" role="tab" data-tab="'+x+'" aria-controls="section-'+x+'" aria-selected="'+(x===tab)+'" class="'+(x===tab?'on':'')+'">'+h(tabLabel(x))+'</button>').join('')+'</nav>';
+ e.innerHTML=head+warns+nav+section('sanskrit',KPReading.sanskrit(r,readingModel,lang))+section('answers',KPReading.guide(r,readingModel,lang))+section('overview',summary())+section('charts',charts())+section('planets',planets())+section('houses',houses())+section('dasha',dasha())+section('yogas',yogas())+section('transits',transits())+section('reading',life())+'<p class="print-only print-footer">'+D('disclaimer')+' · KhutruPay.com · Astronomy Engine / Lahiri / GeoNames</p>';
  if(tab==='transits')renderTransits();
  if(scroll){$('intro').hidden=true;window.scrollTo({top:0,behavior:'smooth'})}
 }
 $('results').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||!report)return;
  if(b.id==='editBirth'){$('intro').hidden=false;$('birthForm').scrollIntoView({behavior:'smooth',block:'start'});$('birthYear').focus({preventScroll:true});return}
- if(b.id==='printReport'){renderTransits();window.print();return}
- if(b.dataset.tab){showTab(b.dataset.tab);return}
+ if(b.id==='printSanskrit'){document.body.dataset.kpPrint='sanskrit';window.print();return}
+ if(b.id==='printReport'){document.body.dataset.kpPrint='full';renderTransits();window.print();return}
+ if(b.dataset.kpJump){showTab(b.dataset.kpJump);$('section-'+b.dataset.kpJump)?.scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(b.dataset.tab){showTab(b.dataset.tab);$('section-'+b.dataset.tab)?.scrollIntoView({behavior:'smooth',block:'start'});return}
  if(b.dataset.chart){chartId=b.dataset.chart;chartHouse=1;$('section-charts').innerHTML=charts();return}
  if(b.dataset.house){chartHouse=Number(b.dataset.house);$$('#section-charts .house-button[data-house]').forEach(el=>{const on=Number(el.dataset.house)===chartHouse;el.classList.toggle('on',on);el.setAttribute('aria-pressed',String(on))});$('chartDetail').innerHTML=chartDetail();return}
  if(b.dataset.planet){planetFocus=b.dataset.planet;$$('.planet-detail').forEach(x=>x.classList.toggle('is-selected',x.id==='planet-'+planetFocus));$('planet-'+planetFocus).scrollIntoView({behavior:'smooth',block:'nearest'});return}
@@ -230,8 +235,9 @@ $('results').addEventListener('click',e=>{
  if(b.dataset.outlook||b.id==='transitToday'){if(b.dataset.outlook)outlookDays=Number(b.dataset.outlook);else outlookDate=ymd(localParts(Date.now(),report.input.zone));$('section-transits').innerHTML=transits();setTimeout(renderTransits,15)}
 });
 $('results').addEventListener('change',e=>{if(e.target.id==='dashaDate'){chooseDashaDate(e.target.value);return}if(e.target.id==='transitDate'){outlookDate=e.target.value;$('transitContent').innerHTML='<p class="micro">'+D('wait')+'</p>';setTimeout(renderTransits,15)}});
-window.addEventListener('beforeprint',()=>{if(report)renderTransits()});
-if(!K||!M||!window.tzlookup){formError('loadError');$('generate').disabled=true;return}
+window.addEventListener('beforeprint',()=>{if(report&&document.body.dataset.kpPrint!=='sanskrit')renderTransits()});
+window.addEventListener('afterprint',()=>{delete document.body.dataset.kpPrint});
+if(!K||!M||!window.tzlookup||!window.KPReading){formError('loadError');$('generate').disabled=true;return}
 const zones=$('zones');for(const name of M.tz.names()){const o=document.createElement('option');o.value=name;zones.append(o)}
 translate();
 })();
