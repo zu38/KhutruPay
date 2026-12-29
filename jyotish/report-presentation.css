@@ -1,0 +1,124 @@
+/* The Sanskrit record and the Nepali UI deliberately use different fonts.
+   Each local face is restricted to its script; English keeps its existing face. */
+body:lang(ne){font-family:"KP Nepali","Noto Sans Devanagari",Mukta,Manrope,system-ui,sans-serif}
+.report-header h1[lang=sa],.sa-document,.kp-chart-legend:lang(sa),.kp-glossary td:first-child{font-family:"KP Sanskrit","Noto Sans Devanagari",Mukta,Manrope,system-ui,sans-serif;letter-spacing:0}
+.sa-document{line-height:1.75;font-size:15px}
+.sa-document h2,.sa-document h3,.sa-document h4,.sa-document .house-button b{letter-spacing:0}
+.sa-document .jy-table th,.sa-document .jy-table td{line-height:1.75}
+body:lang(ne) .birth-form label,body:lang(ne) .report-section>p,body:lang(ne) .kp-answer-section>p{line-height:1.75}
+.kundali-chart{--chart-fire:#fae9d9;--chart-earth:#e8efda;--chart-air:#e5edf6;--chart-water:#e0efeb;--chart-ink:#446452;--chart-edge:#aa8557;background:#fffdf7;box-shadow:inset 0 0 0 1px #a98d5d20}
+.kp-cell-fill[data-elem=fire],.kp-element-legend i[data-elem=fire]{fill:var(--chart-fire,#fae9d9);background:#fae9d9}
+.kp-cell-fill[data-elem=earth],.kp-element-legend i[data-elem=earth]{fill:var(--chart-earth,#e8efda);background:#e8efda}
+.kp-cell-fill[data-elem=air],.kp-element-legend i[data-elem=air]{fill:var(--chart-air,#e5edf6);background:#e5edf6}
+.kp-cell-fill[data-elem=water],.kp-element-legend i[data-elem=water]{fill:var(--chart-water,#e0efeb);background:#e0efeb}
+.kp-cell-fill[data-lagna]{stroke:var(--chart-edge);stroke-width:2.5}
+.kp-chart-gridline{stroke:var(--chart-ink);stroke-width:1.1;stroke-opacity:.8}
+.kp-chart-frame{stroke:var(--chart-edge);stroke-width:1.5}
+.house-button .planet-abbr{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px;max-width:100%;line-height:1.1}
+.kp-graha-tag,.kp-legend-items i{display:inline-block;background:var(--graha-bg,#e8ece6);color:var(--graha-fg,#264737);border-radius:3px;padding:1px 3px;line-height:1.25;font-style:normal;white-space:nowrap;font-weight:600}
+[data-graha=Sun]{--graha-bg:#f7dba9;--graha-fg:#784410}
+[data-graha=Moon]{--graha-bg:#e6e8f4;--graha-fg:#3e5277}
+[data-graha=Mars]{--graha-bg:#f7d8d2;--graha-fg:#8a302b}
+[data-graha=Mercury]{--graha-bg:#d8ead0;--graha-fg:#2d653e}
+[data-graha=Jupiter]{--graha-bg:#f9e8b5;--graha-fg:#775315}
+[data-graha=Venus]{--graha-bg:#f3dbeb;--graha-fg:#803d69}
+[data-graha=Saturn]{--graha-bg:#dce4ec;--graha-fg:#2c4764}
+[data-graha=Rahu]{--graha-bg:#e5dcf2;--graha-fg:#584079}
+[data-graha=Ketu]{--graha-bg:#e5e3d8;--graha-fg:#544b36}
+.kp-chart-legend{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(0,1fr);gap:16px;margin-top:15px;border:1px solid var(--line);border-radius:10px;padding:13px 15px;background:var(--soft);font-size:12px;color:var(--text);line-height:1.6}
+.kp-chart-legend strong{display:block;color:var(--accent);margin-bottom:7px}
+.kp-legend-items,.kp-element-legend{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.kp-legend-items>span,.kp-element-legend>span{display:inline-flex;align-items:center;gap:5px}
+.kp-element-legend i{width:15px;height:15px;border:1px solid #8f917b65;border-radius:4px;flex:none}
+.kp-legend-items i{min-width:19px;text-align:center}
+.sa-chart-card{background:var(--surface);border-color:var(--line);padding:15px;box-shadow:0 3px 12px #21473208}
+.sa-chart-card h4{font-size:17px;line-height:1.5}
+.jy-table thead th{background:#e4eee4;color:#244e3a;border-bottom:2px solid #bcb18e;vertical-align:middle}
+.jy-table tbody tr:nth-child(even){background:#658c6510}
+.jy-table tbody tr.active{background:var(--tint);box-shadow:inset 3px 0 var(--accent)}
+.jy-table td{vertical-align:top}
+.jy-table th:first-child,.jy-table td:first-child{padding-left:13px}
+:root[data-theme=dark] .kundali-chart{--chart-fire:#412e23;--chart-earth:#293a29;--chart-air:#28384a;--chart-water:#233e39;--chart-ink:#a8c6aa;--chart-edge:#dfb77d;background:#263d32}
+:root[data-theme=dark] .jy-table thead th{background:#244a3b;color:#e4f2e6;border-color:#9b865f}
+@media(max-width:760px){.kp-chart-legend{grid-template-columns:1fr;gap:9px;padding:11px}.kp-graha-tag{padding:0 2px}.sa-chart-card{padding:9px}.house-button .planet-abbr{gap:1px}}
+
+/* Off-screen print sheets use the SAME dimensions, styles and fonts as the
+   printed document. No screenshots, canvas slicing, or fractional rows. */
+.kp-pdf-root{position:absolute;left:-20000px;top:0;width:185mm;visibility:hidden;pointer-events:none;z-index:-1;color:#17382c;--text:#17382c;--muted:#53675c;--accent:#155a43;--surface:#fff;--bg:#fff;--soft:#f3f6f0;--line:#d8e0d5;--tint:#e8f0e6;--jy-paper:#fffdf7;--jy-gold:#b99761;--jy-warning:#82521e}
+.kp-pdf-root *{box-sizing:border-box}
+.kp-pdf-page{width:185mm;height:268mm;display:flex;flex-direction:column;flex:none;box-sizing:border-box;color:var(--text);background:#fff;font:12px/1.52 Manrope,"Noto Sans Devanagari",sans-serif;position:relative;overflow:visible;margin:0;padding:0}
+.kp-pdf-page:lang(sa){font-family:"KP Sanskrit","Noto Sans Devanagari",Mukta,Manrope,sans-serif;font-size:12px;line-height:1.63}
+.kp-pdf-page:lang(ne){font-family:"KP Nepali","Noto Sans Devanagari",Mukta,Manrope,sans-serif;font-size:12px;line-height:1.65}
+.kp-pdf-header{height:9mm;flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #aebfae;margin-bottom:3mm;font-size:10px;color:var(--muted)}
+.kp-pdf-brand{display:flex;align-items:center;gap:7px;font:700 12px/1 Manrope,sans-serif;color:#155a43;flex:none}
+.kp-pdf-brand img{width:20px;height:20px}
+.kp-pdf-context{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.kp-pdf-content{flex:1 1 0;min-height:0;display:flow-root;overflow:visible}
+.kp-pdf-block{display:flow-root;margin:0 0 2.5mm;break-inside:avoid;page-break-inside:avoid;min-width:0;overflow-wrap:anywhere}
+.kp-pdf-block>*:first-child{margin-top:0!important}
+.kp-pdf-block>*:last-child{margin-bottom:0!important}
+.kp-pdf-footer{height:7mm;flex:none;display:flex;align-items:center;justify-content:space-between;margin-top:2mm;border-top:1px solid #c5d1c4;color:var(--muted);font-size:10px}
+.kp-pdf-root h1,.kp-pdf-root h2,.kp-pdf-root h3,.kp-pdf-root h4,.kp-pdf-root h5{color:var(--accent);letter-spacing:0;line-height:1.4;break-after:avoid;margin:0 0 7px}
+.kp-pdf-root h1{font-size:23px}.kp-pdf-root h2{font-size:20px}.kp-pdf-root h3{font-size:16px}.kp-pdf-root h4{font-size:13px}.kp-pdf-root h5{font-size:12px}
+.kp-pdf-root p,.kp-pdf-root li{font-size:12px;line-height:1.6}
+.kp-pdf-root p{margin:0 0 6px}
+.kp-pdf-root .sa-document-head{padding:14px 8px;margin:0 0 6px;border-top:2px solid var(--jy-gold);border-bottom:1px solid var(--jy-gold);background:#fcfaf2;break-inside:avoid;text-align:center}
+.kp-pdf-root .sa-document-head h2{font-size:28px;margin:3px 0 6px}
+.kp-pdf-root .sa-document-head .sa-ornament{font-size:16px}
+.kp-pdf-root .sa-document-head p{font-size:12px;margin:2px 0}
+.kp-pdf-root .sa-document-head .sa-brand{font-size:10px;margin:5px 0 0}
+.kp-pdf-root .kp-pdf-pair{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:0!important;align-items:start;break-inside:avoid;min-width:0}
+.kp-pdf-root .kp-pdf-pair.summary-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.kp-pdf-root .kp-pdf-pair:has(>:only-child){grid-template-columns:minmax(0,1fr)!important}
+.kp-pdf-root .sa-two .sa-block,.kp-pdf-root .report-box,.kp-pdf-root .period-card,.kp-pdf-root .yoga-card,.kp-pdf-root .house-card,.kp-pdf-root .life-card,.kp-pdf-root .planet-detail,.kp-pdf-root .kp-window-card,.kp-pdf-root .kp-faq,.kp-pdf-root .summary-card{background:#fafbf7!important;border:1px solid #d8e1d7;border-radius:7px;padding:10px;margin:0;min-width:0;break-inside:avoid;color:var(--text)}
+.kp-pdf-root .kv{font-size:11px;line-height:1.45;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+.kp-pdf-root .kv dt,.kp-pdf-root .kv dd,.kp-pdf-root .sa-two .kv dt,.kp-pdf-root .sa-two .kv dd{font-size:11px;padding:4px 0;line-height:1.45}
+.kp-pdf-root .kv dt{padding-right:5px}
+.kp-pdf-root .sa-chart-card,.kp-pdf-root .print-chart-grid>div{padding:9px;border:1px solid var(--line);border-radius:7px;margin:0;min-width:0;text-align:center;break-inside:avoid}
+.kp-pdf-root .sa-chart-card h4,.kp-pdf-root .print-chart-grid h3{font-size:14px;margin:0 0 6px}
+.kp-pdf-root .kundali-chart,.kp-pdf-root .sa-chart-card .kundali-chart,.kp-pdf-root .print-chart-grid .kundali-chart{width:100%;max-width:248px!important;--chart-fire:#fae9d9;--chart-earth:#e8efda;--chart-air:#e5edf6;--chart-water:#e0efeb;--chart-ink:#446452;--chart-edge:#aa8557;background:#fffdf7;break-inside:avoid;box-shadow:none}
+.kp-pdf-root .house-button{font:inherit;font-size:10px;line-height:1.15;cursor:default;pointer-events:none}
+.kp-pdf-root .house-button b{font-size:10px!important;margin:1px 0}
+.kp-pdf-root .house-button .house-num{font-size:8px}
+.kp-pdf-root .house-button .planet-abbr{font-size:8px!important;gap:1px}
+.kp-pdf-root .kp-graha-tag{padding:0 2px}
+.kp-pdf-root .kp-chart-legend{display:grid;grid-template-columns:2.5fr 1fr;gap:8px;padding:9px;margin:0;font-size:10px;line-height:1.4;border-radius:6px}
+.kp-pdf-root .kp-chart-legend strong{margin-bottom:4px}
+.kp-pdf-root .kp-legend-items,.kp-pdf-root .kp-element-legend{gap:4px 8px}
+.kp-pdf-root .table-wrap,.kp-pdf-root .kp-pdf-table-wrap{width:100%;max-width:100%;min-width:0;overflow:visible!important;border:1px solid #cbd7ca;border-radius:4px;margin:0;break-inside:avoid}
+.kp-pdf-root .jy-table,.kp-pdf-root table{width:100%;min-width:0!important;max-width:100%;table-layout:auto;border-collapse:collapse;white-space:normal!important;font-size:11px!important;line-height:1.45}
+.kp-pdf-root .jy-table caption{font-size:12px;padding:6px}
+.kp-pdf-root .jy-table th,.kp-pdf-root .jy-table td,.kp-pdf-root table th,.kp-pdf-root table td{padding:5px 6px!important;font-size:10.5px!important;line-height:1.45;overflow-wrap:anywhere;white-space:normal;vertical-align:top;min-width:0!important}
+.kp-pdf-root .jy-table th{background:#e4eee4!important;color:#244e3a!important;border-bottom:1.5px solid #a9b79f}
+.kp-pdf-root table thead{display:table-header-group}
+.kp-pdf-root table tr{break-inside:avoid;page-break-inside:avoid}
+.kp-pdf-root .jy-table tbody tr:nth-child(even){background:#f5f7f1}
+.kp-pdf-root .jy-table .pill{font-size:9px;padding:1px 3px}
+.kp-pdf-root .kp-glossary td:first-child{min-width:0}
+.kp-pdf-root .summary-card strong{font-size:16px;margin:4px 0}
+.kp-pdf-root .summary-card small,.kp-pdf-root .summary-card span{font-size:10px}
+.kp-pdf-root .kp-reading-heading{display:block;margin:0}
+.kp-pdf-root .kp-reading-heading h2{font-size:21px}
+.kp-pdf-root .kp-next-window,.kp-pdf-root .kp-reading-notice,.kp-pdf-root .report-warning,.kp-pdf-root .sa-warning,.kp-pdf-root .highlight-line{padding:9px 11px;margin:0;border-radius:6px;background:#f4f6ee!important;font-size:11px;color:var(--text)}
+.kp-pdf-root .kp-next-window strong{font-size:18px}
+.kp-pdf-root .kp-pdf-block>article:not(.kp-faq){border:1px solid var(--line);border-left:3px solid var(--jy-gold);border-radius:6px;padding:10px;background:var(--soft)}
+.kp-pdf-root .kp-faq-factors{padding:8px}
+.kp-pdf-root .kp-faq-factors ul,.kp-pdf-root .kp-evidence-list,.kp-pdf-root .life-card ul{font-size:11px;line-height:1.45;margin:5px 0;padding-left:15px}
+.kp-pdf-root li{font-size:11px}
+.kp-pdf-root .kp-window-card p,.kp-pdf-root .kp-faq p,.kp-pdf-root .planet-detail p,.kp-pdf-root .life-card p,.kp-pdf-root .house-card p,.kp-pdf-root .yoga-card p,.kp-pdf-root .period-card p,.kp-pdf-root .section-lead,.kp-pdf-root .micro,.kp-pdf-root .sa-note,.kp-pdf-root .sa-footer,.kp-pdf-root .print-footer{font-size:11px!important;line-height:1.55;color:var(--muted)!important;margin:4px 0}
+.kp-pdf-root .sa-footer,.kp-pdf-root .print-footer{border-top:1px solid var(--line);padding:8px 0;margin:0}
+.kp-pdf-root .transit-list div{background:#f4f6ef;font-size:11px;padding:8px}
+.kp-pdf-root .kp-pdf-continuation{font-size:12px;color:var(--muted);margin-bottom:6px}
+.kp-pdf-root .kp-pdf-chapter-opening{padding:14px 12px;background:#edf3e9;border-left:3px solid var(--jy-gold);border-radius:5px}
+.kp-pdf-root .kp-pdf-chapter-opening p{color:var(--muted);font-size:11px}
+.kp-pdf-root .kp-pdf-chapter-opening h1{margin:0}
+.kp-pdf-root button,.kp-pdf-root .screen-only{display:none!important}
+@media print{
+ @page{size:A4;margin:12mm}
+ body[data-kp-pdf-ready=true]{margin:0!important;padding:0!important;min-height:0!important;background:white!important;overflow:visible!important}
+ body[data-kp-pdf-ready=true]>:not(#kp-pdf-root){display:none!important}
+ body[data-kp-pdf-ready=true] #kp-pdf-root{position:static!important;visibility:visible!important;pointer-events:auto!important;z-index:auto!important;display:block!important;width:185mm;margin:0;padding:0}
+ .kp-pdf-page{break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid;overflow:visible!important}
+ .kp-pdf-page:last-child{break-after:auto;page-break-after:auto}
+ .kp-pdf-root *{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+}

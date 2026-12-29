@@ -19,14 +19,15 @@ function setMode(m){
  document.querySelectorAll('[data-mode]').forEach(e=>{const active=e.dataset.mode===m;e.classList.toggle('on',active);e.setAttribute('aria-pressed',active)});
  $('inLabel').textContent=a;$('outLabel').textContent=b;$('hint').textContent=hint;$('in').placeholder=placeholder;$('in').value=text[m];
  $('fontRow').hidden=m==='roman';$('help').hidden=m!=='roman';$('view').hidden=m==='toOld';
- $('in').style.fontFamily=m==='toOld'?'Mukta':'monospace';$('in').style.fontSize=m==='toOld'?'23px':'17px';
- $('out').style.fontFamily=m==='toOld'?'monospace':$('view').value;$('out').style.fontSize=m==='toOld'?'20px':'25px';
+ $('in').style.fontFamily=m==='toOld'?'"KP Nepali",Mukta,"Noto Sans Devanagari",sans-serif':'monospace';$('in').style.fontSize=m==='toOld'?'23px':'17px';
+ $('out').style.fontFamily=m==='toOld'?'monospace':previewFont();$('out').style.fontSize=m==='toOld'?'20px':'25px';
  $('copy-status').textContent='';run();
 }
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 $('in').oninput=()=>{$('copy-status').textContent='';run()};
 $('font').onchange=run;
-$('view').onchange=()=>$('out').style.fontFamily=$('view').value;
+function previewFont(){return $('view').value==='Yatra One'?'"KP Nepali",Mukta,"Noto Sans Devanagari",sans-serif':$('view').value}
+$('view').onchange=()=>$('out').style.fontFamily=previewFont();
 $('sample').onclick=()=>{$('in').value=mode==='toUni'?NP.unicodeToLegacy('नेपाल मेरो देश हो।',$('font').value):UI[mode][2];run();$('in').focus()};
 $('clear').onclick=()=>{$('in').value='';$('copy-status').textContent='';run();$('in').focus()};
 $('swap').onclick=()=>{const next=mode==='toUni'?'toOld':'toUni';text[next]=$('out').value;setMode(next);$('in').focus()};

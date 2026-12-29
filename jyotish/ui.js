@@ -133,8 +133,8 @@ const shortSigns=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scor
 const cName=id=>tr(id==='moon'?'moonChart':id),cDesc=id=>tr(id==='moon'?'moonDesc':id+'Desc');
 function chartMarkup(c,interactive=true){
  let cells=centers.map(([x,y],i)=>{const s=(c.asc+i)%12,ps=c.items.filter(p=>p.sign===s),sel=interactive&&chartHouse===i+1;let label=tr('house')+' '+num(i+1)+' · '+S(s)+(ps.length?' · '+ps.map(p=>P(p.name)).join(', '):'');
- return '<button type="button" class="house-button'+(sel?' on':'')+'" style="left:'+x+'%;top:'+y+'%;width:'+([2,4,8,10].includes(i)?'16%':'24%')+';height:'+([1,5,7,11].includes(i)?'16%':'20%')+'"'+(interactive?' data-house="'+(i+1)+'" aria-pressed="'+sel+'"':' tabindex="-1"')+' aria-label="'+h(label)+'" title="'+h(label)+'"><span class="house-num">'+N(i+1)+'</span><b>'+h(lang==='en'&&[2,4,8,10].includes(i)?shortSigns[s]:S(s))+'</b><span class="planet-abbr">'+(ps.map(p=>h(T().short[p.name])).join(' · '))+'</span></button>'}).join('');
- return '<div class="kundali-chart"><svg class="chart-lines" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L400 400M400 0L0 400M200 0L400 200L200 400L0 200Z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>'+cells+'</div>'
+ return '<button type="button" class="house-button'+(sel?' on':'')+'" style="left:'+x+'%;top:'+y+'%;width:'+([2,4,8,10].includes(i)?'16%':'24%')+';height:'+([1,5,7,11].includes(i)?'16%':'20%')+'"'+(interactive?' data-house="'+(i+1)+'" aria-pressed="'+sel+'"':' tabindex="-1"')+' aria-label="'+h(label)+'" title="'+h(label)+'"><span class="house-num">'+N(i+1)+'</span><b>'+h(lang==='en'&&[2,4,8,10].includes(i)?shortSigns[s]:S(s))+'</b><span class="planet-abbr">'+KPVisuals.chips(ps,T().short)+'</span></button>'}).join('');
+ return '<div class="kundali-chart">'+KPVisuals.svg(c)+''+cells+'</div>'
 }
 function chartDetail(){
  const c=report.charts.find(c=>c.id===chartId)||report.charts[0],s=(c.asc+chartHouse-1)%12,ps=c.items.filter(x=>x.sign===s).map(x=>x.name);
@@ -142,7 +142,7 @@ function chartDetail(){
 }
 function charts(){
  const c=report.charts.find(c=>c.id===chartId)||report.charts[0];
- return lead(tr('charts'),tr('chartHelp'))+'<div class="small-seg screen-only" role="group" aria-label="'+h(tr('chartType'))+'">'+report.charts.map(c=>'<button type="button" data-chart="'+c.id+'" class="'+(c.id===chartId?'on':'')+'" aria-pressed="'+(c.id===chartId)+'">'+h(cName(c.id))+'</button>').join('')+'</div><div class="chart-layout screen-only"><div>'+chartMarkup(c)+'<p class="chart-caption">'+h(cName(c.id))+'</p></div><div class="chart-detail" id="chartDetail">'+chartDetail()+'</div></div><div class="print-only print-chart-grid">'+report.charts.map(c=>'<div><h3>'+h(cName(c.id))+'</h3>'+chartMarkup(c,false)+'</div>').join('')+'</div>'
+ return lead(tr('charts'),tr('chartHelp'))+'<div class="small-seg screen-only" role="group" aria-label="'+h(tr('chartType'))+'">'+report.charts.map(c=>'<button type="button" data-chart="'+c.id+'" class="'+(c.id===chartId?'on':'')+'" aria-pressed="'+(c.id===chartId)+'">'+h(cName(c.id))+'</button>').join('')+'</div><div class="chart-layout screen-only"><div>'+chartMarkup(c)+'<p class="chart-caption">'+h(cName(c.id))+'</p></div><div class="chart-detail" id="chartDetail">'+chartDetail()+'</div></div><div class="print-only print-chart-grid">'+report.charts.map(c=>'<div><h3>'+h(cName(c.id))+'</h3>'+chartMarkup(c,false)+'</div>').join('')+'</div>'+KPVisuals.legend(lang,T().planetsN,T().short)
 }
 function pText(p){return tr('inSign',{sign:S(p.sign),trait:T().traits[p.sign]})+(p.house?' '+tr('inHouse',{house:num(p.house),theme:H(p.house)}):'')}
 function planetDetail(p){return '<article class="planet-detail'+(p.name===planetFocus?' is-selected':'')+'" id="planet-'+p.name+'"><div class="graha-name"><span class="planet-symbol" aria-hidden="true">'+sym[p.name]+'</span><h3>'+h(P(p.name))+'</h3></div><p class="graha-meta">'+h(S(p.sign))+' · '+N(p.degree,3)+'° · '+h(T().nakNames[p.nak])+' '+N(p.pada)+'</p><p>'+h(T().themes[p.name])+'. '+h(pText(p))+'</p><p>'+h(tr('strength',{dignity:T().dignities[p.dignity]}))+'</p><p><b>'+D('speed')+':</b> '+N(p.speed,5)+'</p><p><b>'+D('aspects')+':</b> '+h(p.aspectSigns.length?p.aspectSigns.map(S).join(', '):tr('none'))+(p.aspectedHouses.length?' ('+p.aspectedHouses.map(n=>num(n)).join(', ')+')':'')+'</p><p><b>'+D('conjunctions')+':</b> '+h(p.conjunctions.length?p.conjunctions.map(x=>P(x.name)+' '+num(x.angle,2)+'°').join(', '):tr('empty'))+'</p></article>'}
@@ -212,7 +212,7 @@ function boundaryWarning(){
  return report.planet.some(p=>close(p.lon,30)||close(p.lon,K.NAK/4)||close(p.lon,3)||close(p.lon,30/9)||Math.abs(p.speed)<.002)||(report.asc&&[30,3,30/9].some(step=>close(report.asc.lon,step)))
 }
 function renderReport(scroll){
- const e=$('results');e.hidden=false;
+ KPPdf.clear();const e=$('results');e.hidden=false;
  const r=report,head='<div class="report-header"><div><h1 lang="sa">जन्मकुण्डली</h1><p class="report-sub">'+h(lang==='ne'?'पहिले मूल संस्कृत जन्मपत्रिका, त्यसपछि तपाईंले रोजेको भाषामा विस्तृत व्याख्या।':'Your original Sanskrit birth record, followed by a detailed explanation in your selected language.')+'</p></div><div class="report-actions"><button type="button" class="button secondary" id="editBirth">'+D('edit')+'</button><button type="button" class="button primary" id="printReport">'+D('print')+'</button></div></div>';
  const warns=(r.input.unknown?'<p class="report-warning">'+D('uncertain')+'</p>':'')+(boundaryWarning()?'<p class="report-warning">'+D('boundary')+'</p>':'');
  const nav='<nav class="report-tabs" role="tablist" aria-label="'+h(tr('navigate'))+'">'+tabs.map(x=>'<button type="button" role="tab" data-tab="'+x+'" aria-controls="section-'+x+'" aria-selected="'+(x===tab)+'" class="'+(x===tab?'on':'')+'">'+h(tabLabel(x))+'</button>').join('')+'</nav>';
@@ -220,11 +220,21 @@ function renderReport(scroll){
  if(tab==='transits')renderTransits();
  if(scroll){$('intro').hidden=true;window.scrollTo({top:0,behavior:'smooth'})}
 }
+async function printKundali(mode,b){
+ if(b.disabled)return;
+ b.disabled=true;const old=b.textContent;b.textContent=lang==='ne'?'PDF तयार हुँदैछ…':'Preparing PDF…';
+ try{
+  document.body.dataset.kpPrint=mode;if(mode==='full')renderTransits();
+  const d=await KPPdf.prepare(mode,lang);if(d.overflow)throw Error('PDF page overflow: '+d.overflow);
+  window.print();
+ }catch(err){console.error(err);KPPdf.clear();delete document.body.dataset.kpPrint;alert(lang==='ne'?'PDF तयार गर्न सकिएन। पुनः प्रयास गर्नुहोस्।':'Could not prepare the PDF. Please try again.')}
+ finally{b.disabled=false;b.textContent=old}
+}
 $('results').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||!report)return;
  if(b.id==='editBirth'){$('intro').hidden=false;$('birthForm').scrollIntoView({behavior:'smooth',block:'start'});$('birthYear').focus({preventScroll:true});return}
- if(b.id==='printSanskrit'){document.body.dataset.kpPrint='sanskrit';window.print();return}
- if(b.id==='printReport'){document.body.dataset.kpPrint='full';renderTransits();window.print();return}
+ if(b.id==='printSanskrit'){printKundali('sanskrit',b);return}
+ if(b.id==='printReport'){printKundali('full',b);return}
  if(b.dataset.kpJump){showTab(b.dataset.kpJump);$('section-'+b.dataset.kpJump)?.scrollIntoView({behavior:'smooth',block:'start'});return}
  if(b.dataset.tab){showTab(b.dataset.tab);$('section-'+b.dataset.tab)?.scrollIntoView({behavior:'smooth',block:'start'});return}
  if(b.dataset.chart){chartId=b.dataset.chart;chartHouse=1;$('section-charts').innerHTML=charts();return}
@@ -235,9 +245,9 @@ $('results').addEventListener('click',e=>{
  if(b.dataset.outlook||b.id==='transitToday'){if(b.dataset.outlook)outlookDays=Number(b.dataset.outlook);else outlookDate=ymd(localParts(Date.now(),report.input.zone));$('section-transits').innerHTML=transits();setTimeout(renderTransits,15)}
 });
 $('results').addEventListener('change',e=>{if(e.target.id==='dashaDate'){chooseDashaDate(e.target.value);return}if(e.target.id==='transitDate'){outlookDate=e.target.value;$('transitContent').innerHTML='<p class="micro">'+D('wait')+'</p>';setTimeout(renderTransits,15)}});
-window.addEventListener('beforeprint',()=>{if(report&&document.body.dataset.kpPrint!=='sanskrit')renderTransits()});
-window.addEventListener('afterprint',()=>{delete document.body.dataset.kpPrint});
-if(!K||!M||!window.tzlookup||!window.KPReading){formError('loadError');$('generate').disabled=true;return}
+window.addEventListener('beforeprint',()=>{if(report&&!KPPdf.isReady()){const mode=document.body.dataset.kpPrint==='sanskrit'?'sanskrit':'full';if(mode==='full')renderTransits();try{KPPdf.prepareNow(mode,lang)}catch(err){console.error(err);KPPdf.clear()}}});
+window.addEventListener('afterprint',()=>{KPPdf.clear();delete document.body.dataset.kpPrint});
+if(!K||!M||!window.tzlookup||!window.KPReading||!window.KPVisuals||!window.KPPdf){formError('loadError');$('generate').disabled=true;return}
 const zones=$('zones');for(const name of M.tz.names()){const o=document.createElement('option');o.value=name;zones.append(o)}
 translate();
 })();

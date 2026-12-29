@@ -7,9 +7,9 @@
 <meta name="description" content="Type Nepali with English letters and convert Preeti, Kantipur, Sagarmatha, PCS Nepali and Himali to Unicode and back. Free and private.">
 <link rel="canonical" href="https://www.khutrupay.com/unicode.html">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/fonts.css">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="unicode.css">
+<link rel="stylesheet" href="assets/fonts.css?v=3">
+<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="unicode.css?v=3">
 <script src="app.js" defer></script>
 </head>
 <body>
@@ -44,7 +44,7 @@
         <div class="editor-footer"><span id="inCount">0 words · 0 characters</span><span>Input text</span></div>
       </div>
       <div class="editor-panel output-panel">
-        <div class="editor-heading"><label for="out" id="outLabel">Output</label><select id="view" aria-label="Preview font"><option>Mukta</option><option>Noto Sans Devanagari</option><option>Noto Serif Devanagari</option><option>Kalam</option><option>Yatra One</option><option>Tiro Devanagari Hindi</option></select></div>
+        <div class="editor-heading"><label for="out" id="outLabel">Output</label><select id="view" aria-label="Preview font"><option selected>Yatra One</option><option>Mukta</option><option>Noto Sans Devanagari</option><option>Noto Serif Devanagari</option><option>Kalam</option><option>Tiro Devanagari Hindi</option></select></div>
         <textarea id="out" readonly placeholder="Your converted text will appear here…" aria-describedby="hint"></textarea>
         <div class="editor-footer"><span id="count">0 words · 0 characters</span><span>Converted output</span></div>
       </div>
@@ -74,6 +74,6 @@
 <footer class="site-footer shell"><a class="brand footer-brand" href="index.html"><img src="favicon.svg" alt=""><span>Khutru<span class="brand-accent">Pay</span></span></a><p>Font tables from <a href="https://github.com/casualsnek/npttf2utf">npttf2utf</a> (<a href="LICENSE-fontmap.txt">GPL-3.0</a>).</p><a href="mailto:support@khutrupay.com">support@khutrupay.com</a></footer>
 <script src="fontmap.js"></script>
 <script src="convert.js"></script>
-<script src="unicode.js"></script>
+<script src="unicode.js?v=3"></script>
 </body>
 </html>

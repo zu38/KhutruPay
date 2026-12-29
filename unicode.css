@@ -1,6 +1,6 @@
 .unicode-title-row{display:flex;align-items:center;gap:15px}
 .unicode-title-row .tool-icon{width:63px;height:63px;flex-shrink:0}
-.unicode-title-row p{font:600 17px/1.4 Mukta,"Noto Sans Devanagari",sans-serif;margin-top:4px;color:var(--accent)}
+.unicode-title-row p{font:600 17px/1.4 "KP Nepali",Mukta,"Noto Sans Devanagari",sans-serif;margin-top:4px;color:var(--accent)}
 .converter{background:var(--surface);border:1px solid var(--line);border-radius:21px;box-shadow:var(--shadow);padding:22px}
 .mode-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:18px}
 .tabs{display:flex;align-items:center;gap:4px;padding:4px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
@@ -21,7 +21,7 @@
 .editor-heading{background:var(--surface);display:flex;gap:8px;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);min-height:61px}
 .editor-heading label{font-size:13px;font-weight:800}
 #view{max-width:175px;min-width:0}
-.editor-panel textarea{display:block;margin:0;width:100%;resize:vertical;min-height:300px;padding:20px 17px;border:0;border-radius:0;background:transparent;line-height:1.65;color:var(--text);font:600 21px/1.6 Mukta,"Noto Sans Devanagari",sans-serif;outline:0}
+.editor-panel textarea{display:block;margin:0;width:100%;resize:vertical;min-height:300px;padding:20px 17px;border:0;border-radius:0;background:transparent;line-height:1.65;color:var(--text);font:600 21px/1.6 "KP Nepali",Mukta,"Noto Sans Devanagari",sans-serif;outline:0}
 .editor-panel textarea:focus-visible{outline:0;box-shadow:inset 0 0 0 2px var(--accent)}
 .editor-panel textarea::placeholder{color:var(--muted);font-weight:400;opacity:.75}
 #in{font-family:monospace;font-weight:400;font-size:17px}
@@ -40,7 +40,7 @@
 .typing-guide summary{display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;cursor:pointer;font-weight:800;font-size:14px}
 .typing-guide summary::-webkit-details-marker{display:none}.typing-guide summary span{color:var(--accent);font-size:20px}.typing-guide[open] summary span{transform:rotate(45deg)}
 .typing-guide p{font-size:13px;color:var(--muted);margin:10px 0}
-.guide-table{overflow-x:auto}.guide-table table{border-collapse:collapse;width:100%;font-size:13px}.guide-table th{text-align:left;color:var(--muted);font-size:11px;padding:8px 10px;text-transform:uppercase;letter-spacing:.05em}.guide-table td{padding:7px 10px;border-top:1px solid var(--line)}.guide-table td[lang="ne"]{font-family:Mukta,sans-serif;font-size:19px}
+.guide-table{overflow-x:auto}.guide-table table{border-collapse:collapse;width:100%;font-size:13px}.guide-table th{text-align:left;color:var(--muted);font-size:11px;padding:8px 10px;text-transform:uppercase;letter-spacing:.05em}.guide-table td{padding:7px 10px;border-top:1px solid var(--line)}.guide-table td[lang="ne"]{font-family:"KP Nepali",Mukta,sans-serif;font-size:19px}
 .related-tool{display:flex;flex-direction:column;gap:10px;background:var(--soft)}.related-tool h3{font-size:14px;font-weight:800}.related-tool p{color:var(--muted);font-size:12px;margin-top:5px}.related-tool .text-link{font-size:13px}
 @media(max-width:880px){.tabs button{padding:10px 11px;font-size:12px}.converter{padding:15px}.editor-heading{padding:11px}.editor-heading label{font-size:12px}.editor-panel textarea{min-height:260px}.guide-layout{grid-template-columns:1fr 1fr}}
 @media(max-width:680px){.mode-toolbar{flex-direction:column;align-items:flex-start;gap:12px}.tabs{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.tabs button{font-size:11px;white-space:normal;padding:8px 4px;min-height:42px;line-height:1.35}.live-status{padding-left:3px}.edit-grid{grid-template-columns:1fr;gap:12px}.editor-panel textarea{min-height:180px}.converter-actions{align-items:flex-start;flex-direction:column}.action-buttons{width:100%}.action-buttons .button{flex:1}.status-message{text-align:left}.guide-layout{grid-template-columns:1fr}.unicode-title-row .tool-icon{width:49px;height:49px;font-size:30px}.unicode-title-row{gap:10px}.unicode-title-row h1{font-size:clamp(24px,6vw,38px)}.unicode-title-row p{font-size:15px}.page-heading>p{font-size:14px}.font-row{padding:10px;gap:7px}.font-row select{min-width:0;flex:1}#swap{margin-left:0;width:100%}}

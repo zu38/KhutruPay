@@ -1,7 +1,7 @@
 :root{
   color-scheme:light;
   --bg:#f7f8f3;--surface:#fff;--text:#183329;--muted:#64776c;--accent:#1b654d;--accent-hover:#124b39;--line:#e0e7dd;--tint:#eaf0e9;--soft:#f1f4ee;--gold:#e8b24e;--shadow:0 12px 40px rgba(31,57,39,.07);
-  --font:Manrope,"Mukta",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --font:"KP Nepali",Manrope,"Mukta",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
 :root[data-theme="dark"]{color-scheme:dark;--bg:#101a17;--surface:#182721;--text:#e6efe9;--muted:#9fb6aa;--accent:#9ad6b3;--accent-hover:#b2ebc9;--line:#2d4137;--tint:#21352d;--soft:#1b2b24;--gold:#e8b24e;--shadow:0 12px 40px #0003}
 *{box-sizing:border-box}
@@ -64,7 +64,7 @@ img{display:block;max-width:100%}
 .mock-input,.mock-output{background:#f5f7f2;border:1px solid #e5ebe2;border-radius:8px;padding:10px 11px;font-size:15px;font-weight:600;white-space:nowrap}
 .mock-cursor{display:inline-block;background:#337655;margin-left:3px;width:1px;height:15px;vertical-align:-2px}
 .mock-arrow{margin:6px auto;width:24px;height:24px;display:grid;place-items:center;border:1px solid #e4ebe2;border-radius:50%;color:#347252;font-size:15px}
-.mock-output{font-family:Mukta,"Noto Sans Devanagari",sans-serif;font-size:25px;line-height:1.3;color:#28684e;background:#eef5eb;border-color:#dbe9d9}
+.mock-output{font-family:"KP Nepali",Mukta,"Noto Sans Devanagari",sans-serif;font-size:25px;line-height:1.3;color:#28684e;background:#eef5eb;border-color:#dbe9d9}
 .mock-foot{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:9px;color:#7b8e80;margin-top:12px}
 .mock-copy{background:#1b654d;color:white;border-radius:6px;padding:5px 9px;font-weight:700}
 .mock-poster{position:absolute;right:6%;bottom:53px;z-index:3;width:37%;aspect-ratio:4/5;transform:rotate(8deg);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff4d6;border:5px solid #fff;border-radius:12px;background:radial-gradient(circle at 50% 38%,#ba4f30,#7b2523 70%);text-align:center;box-shadow:0 18px 35px #233c2c44}
@@ -94,7 +94,7 @@ kbd{font:600 12px var(--font);display:grid;place-items:center;border:1px solid v
 .tool-card:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 12px 32px #1e5d3e16}
 .tool-top{display:flex;justify-content:space-between;align-items:flex-start}
 .tool-icon{display:grid;place-items:center;width:58px;height:58px;border-radius:16px;position:relative}
-.unicode-icon{background:#e1f0e2;color:#2d694c;font-family:Mukta,"Noto Sans Devanagari",sans-serif;font-size:33px;font-weight:800;line-height:1}
+.unicode-icon{background:#e1f0e2;color:#2d694c;font-family:"KP Nepali",Mukta,"Noto Sans Devanagari",sans-serif;font-size:33px;font-weight:800;line-height:1}
 .unicode-icon span{position:absolute;right:4px;bottom:5px;font:700 12px system-ui;background:#f4faf4;padding:2px 3px;border-radius:4px}
 .poster-icon{background:#faebd5;color:#9e5d22;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .poster-icon span{font-size:27px;line-height:1}
@@ -111,7 +111,7 @@ kbd{font:600 12px var(--font);display:grid;place-items:center;border:1px solid v
 .empty-state{padding:35px;text-align:center;border:1px dashed var(--line);border-radius:18px;background:var(--surface);color:var(--muted)}
 .empty-state>span{display:block;font-size:30px;color:var(--accent)}.empty-state p{margin:4px 0 15px}
 .benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;border:1px solid var(--line);background:var(--tint);border-radius:18px;padding:23px 26px;margin:4px 0 35px}
-.benefit{display:flex;gap:12px;align-items:flex-start}.benefit-icon{height:36px;width:36px;border-radius:10px;background:var(--surface);color:var(--accent);display:grid;place-items:center;font-size:22px;flex-shrink:0;font-weight:700;font-family:Mukta,Manrope,sans-serif}
+.benefit{display:flex;gap:12px;align-items:flex-start}.benefit-icon{height:36px;width:36px;border-radius:10px;background:var(--surface);color:var(--accent);display:grid;place-items:center;font-size:22px;flex-shrink:0;font-weight:700;font-family:"KP Nepali",Mukta,Manrope,sans-serif}
 .benefit h3{font-size:14px;font-weight:800;line-height:1.4;margin:1px 0 3px}.benefit p{font-size:12px;color:var(--muted);line-height:1.5}
 .faq-section{display:grid;grid-template-columns:1fr 1.65fr;gap:48px;align-items:start}
 .faq-intro p{max-width:18em;margin-top:14px}.faq-intro a{color:var(--accent);font-weight:800}
