@@ -181,6 +181,22 @@ dialog.viewDialog{width:min(608px,96vw)}
 .sceneTip{padding:0 16px}
 @media(max-width:560px){.angleGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.viewDialog .form{padding:6px 12px 17px}.turnTile,.artSlot{font-size:12px}}
 
+/* Scene library */
+.sceneFilters{display:grid;grid-template-columns:auto auto auto auto;gap:3px;margin:0 10px 12px}
+.sceneFilters button{font-size:12px;padding:0 5px}
+.sceneActions{grid-template-columns:1.6fr 1fr}
+.sceneActions button:first-child{grid-column:auto}
+.sceneCard{position:relative;min-width:0}
+.sceneCard .tile span{max-width:calc(100% - 35px);font-size:13px;line-height:20px}
+.sceneCard .forget{position:absolute;bottom:-2px;right:0;height:23px;width:23px;color:var(--muted);padding:0}
+.sceneCard .forget:hover{background:#ffe7e7;color:#b02a38}
+.exampleScene{padding:8px;height:auto;justify-content:flex-start;gap:12px;background:#f5f5fa;text-align:left}
+.exampleScene canvas{width:26%;border-radius:5px}
+.exampleScene small{display:block;margin-top:4px}
+.exampleScene span{flex:1;font-weight:600;white-space:normal}
+.exampleScene:hover{background:var(--lit)}
+@media(max-width:1300px){.sceneFilters button{font-size:11px;padding:0 3px}.sceneActions button{font-size:12px}}
+
 </style></head>
 <body>
 <header><div class="logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PHJlY3QgeD0iMiIgeT0iOCIgd2lkdGg9IjI3IiBoZWlnaHQ9IjI4IiByeD0iOCIgZmlsbD0iI2EyOTRmZiIgdHJhbnNmb3JtPSJyb3RhdGUoLTEyIDE1IDIyKSIvPjxyZWN0IHg9IjgiIHk9IjMiIHdpZHRoPSIzMCIgaGVpZ2h0PSIzMCIgcng9IjkiIGZpbGw9IiM2ODQ1ZjQiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xOSAxMXEtMi0xLTIgMnYxMXEwIDIgMiAxbDEwLTZxMi0xIDAtMloiLz48L3N2Zz4K" alt="" width="34">Celroom</div><i></i><button data-do="file" id="filename" title="Project menu"></button><span id="saved"></span><b></b><div class="row" id="tools"></div></header>
@@ -847,6 +863,7 @@ function historyMove(dir){
 }
 function bundle(forDraft=false){
  let ids=new Set(doc.layers.flatMap(l=>l.type==='scene'?Object.values(l.k).map(p=>p.set):[l.src]))
+ if(forDraft)for(const id of sceneShelf)ids.add(id)
  for(let s of [...doc.saved,...doc.layers.map(l=>l.style),...(forDraft?catalog:[])])if(s?.images)for(let id of s.images)if(id)ids.add(id)
  return {doc,media:[...ids].filter(i=>media.has(i)).map(i=>media.get(i))}
 }
@@ -858,7 +875,7 @@ function persist(){
  if(!db)return saveWarn()
  let revision=saveRev
  try{
- let tx=db.transaction('data','readwrite');tx.objectStore('data').put({...bundle(true),catalog},'recent')
+ let tx=db.transaction('data','readwrite');tx.objectStore('data').put({...bundle(true),catalog,sceneShelf},'recent')
  tx.oncomplete=()=>{if(revision===saveRev){dirty=false;$('saved').innerHTML=ico('CloudCheck');$('saved').title='Saved on this device'}}
  tx.onabort=saveWarn
  }catch{saveWarn()}
@@ -885,9 +902,23 @@ function loadProject(data){
 }
 async function restoreProject(obj,auto=false){
  checkProject(obj.doc)
- for(let item of obj.media||[])await register(item)
+ const incoming=[]
+ for(let item of obj.media||[]){
+  if(item.type==='scene'){
+   if(typeof item.id!=='string'||!/^[\da-f-]{32,36}$/i.test(item.id))throw Error('Invalid scene ID.')
+   const def={...item.scene,format:'celroom-scene',version:1,image:item.data}
+   let id=item.id
+   if(media.has(id)&&JSON.stringify(media.get(id))!==JSON.stringify(item)){
+    id=uid()
+    for(const p of Object.values(obj.doc.layers.at(-1).k))if(p.set===item.id)p.set=id
+   }
+   incoming.push(await sceneAsset(def,id))
+  }else await register(item)
+ }
  if(auto&&saveRev)return
  if(auto)catalog=obj.catalog||[]
+ if(auto&&Array.isArray(obj.sceneShelf))sceneShelf=obj.sceneShelf.filter(id=>incoming.includes(id))
+ else sceneShelf=[...new Set([...incoming,...sceneShelf])]
  loadProject(obj.doc)
  if(!auto)queueSave()
 }
@@ -906,7 +937,9 @@ function visible(l,t=frame){return !l.hidden&&t>=l.start&&(l.end==null||t<=l.end
 function drawing(cv){ctx=cv.getContext('2d');ctx.lineCap=ctx.lineJoin='round'}
 function onCanvas(cv,fn){const old=ctx;drawing(cv);ctx.save();try{fn()}finally{ctx.restore();ctx=old}}
 function picture(w,h){let cv=document.createElement('canvas');cv.width=w;cv.height=h;return cv}
-function setArt(n,w){
+function setArt(n,w,p={},f=0){
+ const item=media.get(n)
+ if(item?.type==='scene')return paintScene(item.scene,p,f,n)
  if(typeof n==='string'){
   let im=images.get(n);if(!im)return
   let s=Math.max(1280/im.width,720/im.height);ctx.drawImage(im,(1280-im.width*s)/2,(720-im.height*s)/2,im.width*s,im.height*s);return
@@ -926,7 +959,7 @@ function render(cv,f=frame){
   let p=pose(l,f)
   if(l.type==='scene'){
    if(typeof p.set==='number'&&![6,7].includes(p.set))scenicFrame(p.set,p,f)
-   else setArt(p.set,cv.width)
+   else setArt(p.set,cv.width,p,f)
    continue
   }
   ctx.save();ctx.globalAlpha=p.alpha/100
@@ -993,7 +1026,7 @@ function solve(l,p,id,pt){
 }
 function sceneChange(set){
  let l=scene();if(l.locked)return notify('Unlock the background first.')
- before();active=l.id;key({set,wind:true,weather:true,birds:true,speed:100});l.name=times(l.k).length===1?sets[set]||'Custom scene':'Scenes';shutPanels();changed()
+ before();active=l.id;key({set,...sceneDefaults(set)});l.name=times(l.k).length===1?sceneName(set):'Scenes';shutPanels();changed()
 }
 function add(l,duration=doc.frames){
  before();doc.frames=duration;l.start=frame
@@ -1109,8 +1142,8 @@ async function importAsset(type,sample=false){
   let name=file.name,id=uid()
   let data=await new Promise((res,rej)=>{let r=new FileReader;r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)})
   await register({id,type,data,name})
-  if(type==='background')sceneChange(id)
-  else if(type==='audio'){
+
+  if(type==='audio'){
    let stop=frame+Math.ceil(sounds.get(id).buffer.duration*doc.fps)
    add(make('audio',name,{target,src:id,volume:100}),Math.max(doc.frames,stop))
    notify(target?'Dialogue linked · Set mouth to Auto to follow the voice.':'Audio added · Choose a character under Dialogue.')
@@ -1458,37 +1491,52 @@ async function driveJSON(url){
  if(x?.error)throw Error('Drive could not read the folder or file.')
  return x
 }
-function driveLibrary(){
- let previousURL=driveAddress()
- dialog('Google Drive library','<div class="form"><p>Browse artwork and character files from your own shared library. Add new files in the configured Drive folder, then refresh here.</p>'+field('Apps Script web app URL','<input type="url" id="driveURL" value="'+esc(previousURL)+'" placeholder="https://script.google.com/macros/s/…/exec">')+'<div class="row"><button class="primary wide" id="driveLoad">'+(previousURL?'Refresh library':'Connect library')+'</button><button class="light" id="driveClear">Reset</button></div><div role="status" id="driveState"></div><div id="driveItems"></div><small>Setup instructions and the read-only backend are in the GitHub ZIP. Use a dedicated folder for public character files only. Your projects and uploads stay on this device.</small></div>','driveDialog')
+function driveLibrary(scenes=false){
+ const previousURL=driveAddress(),kind=scenes?'scene':'character'
+ dialog(scenes?'Google Drive scenes':'Google Drive library','<div class="form"><p>Upload '+(scenes?'pictures or .scene.json files to the scenes':'pictures or .character.json files to the characters')+' folder in Drive. Refresh to find new files.</p>'+field('Apps Script web app URL','<input type="url" id="driveURL" value="'+esc(previousURL)+'" placeholder="https://script.google.com/macros/s/…/exec">')+'<div class="row"><button class="primary wide" id="driveLoad">'+(previousURL?'Refresh library':'Connect library')+'</button><button class="light" id="driveClear">Reset</button></div><div role="status" id="driveState"></div><div id="driveItems"></div><small>Both libraries use the same address. Anyone with the link can read supported files. Use dedicated folders for public artwork only. See Drive/SETUP.txt in the ZIP.</small></div>','driveDialog')
  const input=$('driveURL'),get=$('driveLoad'),items=$('driveItems'),status=$('driveState')
- $('driveClear').onclick=()=>{input.value=sharedDriveURL;try{localStorage.removeItem(driveKey)}catch{}items.replaceChildren();status.textContent='Local address reset.'}
+ let revision=0
+ const resetList=()=>{revision++;items.replaceChildren();get.disabled=false;get.textContent='Connect library';status.textContent=''}
+ input.oninput=resetList
+ $('driveClear').onclick=()=>{resetList();input.value=sharedDriveURL;try{localStorage.removeItem(driveKey)}catch{}status.textContent='Local address reset.'}
  get.onclick=async()=>{
   const url=input.value.trim()
   if(!/^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]{12,}\/exec$/.test(url)){status.textContent='Enter the deployed Google Apps Script URL ending in /exec.';return}
+  const rev=++revision,endpoint=url+'?kind='+kind
   get.disabled=true;items.replaceChildren();status.textContent='Loading library…'
   try{
-   let data=await driveJSON(url)
-   if(!get.isConnected||url!==input.value.trim())return
-   if(data?.format!=='celroom-library'||!Array.isArray(data.files))throw Error('Wrong library format')
+   let data=await driveJSON(endpoint)
+   if(!get.isConnected||url!==input.value.trim()||rev!==revision)return
+   if(data?.format!=='celroom-library'||!Array.isArray(data.files)||data.kind&&data.kind!==kind)throw Error('Wrong library format')
+   const legacy=scenes&&!data.kind
+   const files=data.files.filter(item=>typeof item?.id==='string'&&typeof item.name==='string'&&(/\.(png|jpe?g|webp)$/i.test(item.name)||(scenes?/\.scene\.json$/i:/\.character\.json$/i).test(item.name))).slice(0,150)
    try{localStorage.setItem(driveKey,url)}catch{}
-   status.textContent=data.files.length?data.files.length+' files · Select one to import.':'Connected. Add character files in Drive and refresh.'
+   status.textContent=legacy?'This older script can load pictures only. Update Code.gs to use the separate scenes folder.':
+    data.configured===false?'Set the '+kind+' folder ID in Code.gs, then update the deployment.':
+    files.length?files.length+(files.length===1?' file':' files')+' · Select one to import.':'Connected. Add '+kind+' files in Drive and refresh.'
    get.textContent='Refresh library'
-   for(let item of data.files.slice(0,150)){
-    if(typeof item.name!=='string'||typeof item.id!=='string')continue
+   for(let item of files){
     let b=document.createElement('button');b.className='light wide';b.textContent=item.name;b.title='Import '+item.name;items.append(b)
     b.onclick=async()=>{
-     b.disabled=true;status.textContent='Importing…'
+     items.querySelectorAll('button').forEach(el=>el.disabled=true);status.textContent='Importing…'
      try{
-      let data=await driveJSON(url+'?item='+encodeURIComponent(item.id))
-      let list=data?.format==='celroom-art'?[imageStyle(item.name.replace(/\.[^.]+$/,''),[await readPicture(data.data,item.name)])]:await unpackCast(data)
-      if(b.isConnected)finishCast(list)
-     }catch{status.textContent='Unable to import this file. Try a smaller image or export a fresh character JSON.'}finally{b.disabled=false}
+      let data=await driveJSON(endpoint+'&item='+encodeURIComponent(item.id))
+      if(!b.isConnected)return
+      if(scenes){
+       const obj=data?.format==='celroom-art'?pictureScene(item.name,data.data):data
+       await importScenes([obj],b)
+      }else{
+       let list=data?.format==='celroom-art'?[imageStyle(item.name.replace(/\.[^.]+$/,''),[await readPicture(data.data,item.name)])]:await unpackCast(data)
+       if(b.isConnected)finishCast(list)
+      }
+     }catch{status.textContent='Unable to import this file. Try a smaller image or export a fresh '+kind+' JSON.'}
+     finally{items.querySelectorAll('button').forEach(el=>el.disabled=false)}
     }
    }
-  }catch{status.textContent='Could not load this library. Check the deployment URL and access settings, or download the file from Drive and upload it here.'}
-  finally{get.disabled=false}
+  }catch{if(rev===revision)status.textContent='Could not load this library. Check the deployment and folder access, or download the file from Drive and import it here.'}
+  finally{if(rev===revision)get.disabled=false}
  }
+ if(previousURL)get.click()
 }
 function facingLabel(p){
  let i=p.view||0
@@ -1540,12 +1588,311 @@ function chooseLook(face){
  }
 }
 function environmentControls(p){
- if(typeof p.set!=='number'||[6,7].includes(p.set))return '<p class="sceneTip">Plain and uploaded backgrounds stay still. Use props for motion.</p>'
+ let def=media.get(p.set)?.scene,base=def?.base??p.set
+ if(!def&&!isBuiltIn(base))return '<p class="sceneTip">Import this picture in Scenes to add effects.</p>'
+ if([6,7].includes(base)&&!def?.layers.length)return '<p class="sceneTip">Use props for motion on this solid backdrop.</p>'
  let flags=[]
- if(p.set!==12)flags.push(['wind','Wind & plants'])
- if([0,2,4,5,9,10,14,15].includes(p.set))flags.push(['birds','Flying birds'])
- flags.push(['weather',[0,4,15].includes(p.set)?'Falling leaves':[2,14].includes(p.set)?'Water ripples':[5,12].includes(p.set)?'Twinkling lights':'Ambient details'])
+ if(base==='image')flags.push(['wind','Gentle zoom'],['birds','Flying birds'],['weather','Falling leaves'])
+ else if(base==='lake')flags.push(['wind','Wind & plants'],['birds','Flying birds'],['weather','Boats & ripples'])
+ else{
+  if(base!==12||def?.layers.length)flags.push(['wind','Wind & plants'])
+  if([0,2,4,5,9,10,14,15].includes(base))flags.push(['birds','Flying birds'])
+  if(![6,7].includes(base))flags.push(['weather',[0,4,15].includes(base)?'Falling leaves':[2,14].includes(base)?'Water ripples':[5,12].includes(base)?'Twinkling lights':'Ambient details'])
+ }
  return section('Scene motion','Play',flags.map(([k,n])=>'<label class="row"><input type="checkbox" data-p="'+k+'" '+(p[k]!==false?'checked':'')+'>'+n+'</label>').join('')+slider('speed','Speed %',{speed:p.speed??100},0,250)+'<p>Play to preview. Set the speed to zero to freeze this scene.</p>')
+}
+
+</script>
+
+<script>
+// scenes.js
+'use strict'
+// Backgrounds have their own catalog. The timeline only holds the set ID and motion settings.
+let sceneShelf=[]
+const indoorSets=[1,3,8,11,13]
+const lakeSample={
+ format:'celroom-scene',version:1,name:'Phewa at sunrise',base:'lake',category:'Outdoor',
+ motion:{wind:true,birds:true,weather:true,speed:100},
+ layers:[
+  {prop:'Pine',x:45,y:515,size:1.16},{prop:'Pine',x:153,y:513,size:.72},
+  {prop:'Pine',x:1191,y:524,size:.94},{prop:'Pine',x:1270,y:531,size:1.45},
+  {prop:'Bush',x:12,y:553,size:.61},{prop:'Bush',x:1278,y:560,size:.74},
+  {prop:'Flower',x:91,y:556,size:.22,motion:'sway'},{prop:'Flower',x:1180,y:556,size:.19,motion:'sway'}
+ ]
+}
+const isBuiltIn=n=>Number.isInteger(n)&&n>=0&&n<sets.length
+function sceneName(n){return isBuiltIn(n)?sets[n]:media.get(n)?.name||'Custom background'}
+function sceneDefaults(n){
+ const item=media.get(n)
+ if(item?.type==='scene')return item.scene.motion
+ return {wind:true,birds:true,weather:true,speed:100}
+}
+function sceneMotion(m={},animated=true){
+ if(!m||typeof m!=='object'||Array.isArray(m))throw Error('Invalid scene motion.')
+ let result={speed:m.speed??100}
+ if(!Number.isFinite(result.speed)||result.speed<0||result.speed>250)throw Error('Scene speed must be between 0 and 250.')
+ for(let k of ['wind','birds','weather']){
+  if(m[k]!=null&&typeof m[k]!=='boolean')throw Error('Invalid scene effect.')
+  result[k]=m[k]??animated
+ }
+ return result
+}
+function normalizeScene(obj){
+ if(obj?.format!=='celroom-scene'||obj.version!==1)throw Error('Choose a Celroom scene, a project, or a PNG, JPG or WebP.')
+ let {name,base,layers=[]}=obj
+ if(typeof name!=='string'||!name.trim()||name.length>100)throw Error('A scene needs a name of 1–100 characters.')
+ if(!isBuiltIn(base)&&base!=='lake'&&base!=='image')throw Error('Unknown scene background.')
+ if(!Array.isArray(layers)||layers.length>80)throw Error('Use up to 80 background props.')
+ const layersOut=layers.map(l=>{
+  if(!l||!props.includes(l.prop)||![l.x,l.y,l.size??1,l.angle??0].every(Number.isFinite)||Math.abs(l.x)>6000||Math.abs(l.y)>6000||(l.size??1)<=0||(l.size??1)>10||Math.abs(l.angle??0)>3600||!['still','sway','float','drift'].includes(l.motion??'still'))throw Error('Invalid prop in scene.')
+  return {prop:l.prop,x:l.x,y:l.y,size:l.size??1,angle:l.angle??0,motion:l.motion??'still',mirror:l.mirror===true}
+ })
+ const category=['Indoor','Outdoor'].includes(obj.category)?obj.category:indoorSets.includes(base)?'Indoor':'Other'
+ return {name:name.trim(),base,category,layers:layersOut,motion:sceneMotion(obj.motion,base!=='image')}
+}
+function checkedSceneData(data){
+ if(typeof data!=='string'||data.length>11184812||!imagePattern.test(data))throw Error('Choose an embedded PNG, JPG or WebP up to 8 MB.')
+ return data
+}
+async function sceneAsset(obj,id=uid()){
+ const definition=normalizeScene(obj)
+ const item={id,type:'scene',name:definition.name,scene:definition}
+ if(definition.base==='image'){
+  item.data=checkedSceneData(obj.image)
+  const im=new Image()
+  im.src=item.data
+  try{await im.decode()}catch{throw Error('Could not decode this image. Try exporting a new PNG or JPG.')}
+  if(!im.width||!im.height||im.width*im.height>25000000)throw Error('Resize the scene to 25 megapixels or less.')
+  images.set(id,im)
+ }
+ media.set(id,item)
+ return id
+}
+function pictureScene(name,image){
+ return {format:'celroom-scene',version:1,name:name.replace(/\.[^.]+$/,'').trim().slice(0,100)||'Background',base:'image',image}
+}
+function scenePackage(p,source=media.get(p.set)){
+ let obj
+ if(isBuiltIn(p.set))obj={name:sets[p.set],base:p.set,category:indoorSets.includes(p.set)?'Indoor':'Outdoor'}
+ else if(source?.type==='scene')obj={...source.scene,...(source.scene.base==='image'?{image:source.data}:{})}
+ else if(source?.data)return {...pictureScene(source.name||'Background',source.data),motion:sceneMotion({},false)}
+ else throw Error('The background image is missing from this project.')
+ return {...obj,format:'celroom-scene',version:1,motion:sceneMotion(p,obj.base!=='image')}
+}
+async function unpackScenes(obj){
+ if(obj?.doc?.version===2&&Array.isArray(obj.doc.layers)){
+  const bg=obj.doc.layers.find(l=>l.type==='scene')
+  if(!bg?.k)throw Error('This project has no backgrounds.')
+  const entries=[],seen=new Set(),lookup=new Map((obj.media||[]).map(m=>[m.id,m]))
+  for(let t of times(bg.k)){
+   const p=bg.k[t],token=JSON.stringify([p.set,p.speed,p.wind,p.birds,p.weather])
+   if(seen.has(token))continue
+   seen.add(token)
+   if(entries.length>=80)throw Error('Import up to 80 different backgrounds at a time.')
+   entries.push(scenePackage(p,lookup.get(p.set)||{}))
+  }
+  if(!entries.length)throw Error('This project has no backgrounds.')
+  return entries
+ }
+ return [obj]
+}
+async function sceneFile(file){
+ if(/\.(png|webp|jpe?g)$/i.test(file.name)){
+  if(file.size>8388608)throw Error('Choose an image up to 8 MB.')
+  const image=await new Promise((resolve,reject)=>{
+   const reader=new FileReader()
+   reader.onload=()=>resolve(reader.result)
+   reader.onerror=()=>reject(Error('Cannot read this image.'))
+   reader.readAsDataURL(file)
+  })
+  return [pictureScene(file.name,image)]
+ }
+ if(!/\.json$/i.test(file.name))throw Error('Choose a scene JSON, project JSON, PNG, JPG or WebP.')
+ if(file.size>64*1024*1024)throw Error('Choose a JSON file under 64 MB.')
+ return unpackScenes(JSON.parse(await file.text()))
+}
+async function importScenes(entries,source){
+ const ids=[],created=[]
+ try{
+  for(const obj of entries){
+   const def=normalizeScene(obj),key=JSON.stringify(def)
+   const found=[...ids,...sceneShelf].find(id=>{
+    const item=media.get(id)
+    return item?.name===def.name&&JSON.stringify(item.scene)===key&&(def.base!=='image'||item.data===obj.image)
+   })
+   if(found){if(!ids.includes(found))ids.push(found)}
+   else{
+    const id=await sceneAsset(obj)
+    created.push(id);ids.push(id)
+   }
+   if(!source.isConnected)throw Error('Import cancelled.')
+  }
+ }catch(err){for(const id of created){images.delete(id);media.delete(id)}throw err}
+ if(!ids.length)return
+ sceneShelf=[...new Set([...ids,...sceneShelf])]
+ category='Scenes';filter='Imported'
+ dismiss();body.classList.remove('noLib');library()
+ if(entries.length===1&&!scene().locked){
+  sceneChange(ids[0]);notify('Applied '+sceneName(ids[0])+' at '+clock(frame))
+ }else{
+  queueSave()
+  notify(scene().locked?'Scenes saved. Unlock the background to apply one.':ids.length===1?'Scene saved. Select it to apply it.':ids.length+' scenes saved. Select one to apply it.')
+ }
+}
+function sceneUploader(){
+ dialog('Import scenes','<div class="form"><label id="dropCast">'+ico('UploadCloud',32)+'<strong>Choose files or drop them here</strong><small>PNG · JPG · WebP · Scene JSON · Project JSON</small><input id="sceneFiles" type="file" multiple accept=".json,.png,.webp,.jpg,.jpeg" aria-label="Select scene files"></label><p>One scene starts at the playhead. Import several to choose from the library. A project brings in only its backgrounds.</p><small>Use 16:9 images up to 8 MB. Other shapes are cropped to fill the stage.</small><div id="fileStatus" role="status" hidden></div>'+btn('sceneDrive','CloudCheck','Google Drive library','light','Google Drive library')+'<button id="tryLake" class="exampleScene"><canvas width="224" height="126"></canvas><span>Try an animated scene<small>Phewa at sunrise</small></span>'+ico('ChevronRight',16)+'</button></div>')
+ const drop=$('dropCast'),input=$('sceneFiles'),status=$('fileStatus'),sample=$('tryLake')
+ onCanvas(sample.querySelector('canvas'),()=>{ctx.scale(.175,.175);paintScene(lakeSample,lakeSample.motion,0)})
+ async function process(files){
+  if(!files.length||input.disabled)return
+  input.disabled=sample.disabled=true;status.hidden=false;status.textContent='Reading scenes…'
+  try{
+   const list=[]
+   for(const f of files)list.push(...await sceneFile(f))
+   if(input.isConnected)await importScenes(list,input)
+  }catch(err){
+   status.textContent=err instanceof SyntaxError?'This file is not readable JSON.':err.message
+   input.disabled=sample.disabled=false;input.value=''
+  }
+ }
+ input.onchange=()=>process([...input.files])
+ drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')}
+ drop.ondragleave=()=>drop.classList.remove('over')
+ drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');process([...e.dataTransfer.files])}
+ sample.onclick=()=>process([new File([JSON.stringify(lakeSample)],'Phewa-at-sunrise.scene.json',{type:'application/json'})])
+}
+function downloadScene(){
+ let obj
+ try{obj=scenePackage(state(scene()))}catch(err){return notify(err.message)}
+ const visibleProps=doc.layers.slice().reverse().filter(l=>l.type==='prop'&&visible(l)&&state(l).alpha===100)
+ const offer=visibleProps.length&&visibleProps.length+(obj.layers?.length||0)<=80
+ form('Download scene',field('Scene name','<input id="sceneName" maxlength="100" required value="'+esc(obj.name)+'">')+(offer?'<label class="row"><input type="checkbox" id="withProps">Include visible, solid props at this frame</label>':'')+'<p>Save the backdrop and current motion settings as a reusable .scene.json file. Characters, audio and timeline keys stay in the project.</p><small id="sceneSize"></small>','Download scene',()=>{
+  const name=$('sceneName').value.trim()||obj.name
+  const layers=[...(obj.layers||[])]
+  if($('withProps')?.checked)for(const l of visibleProps){
+   const p=state(l)
+   layers.push({prop:props[l.ref],x:p.x,y:p.y,angle:p.spin,size:p.size/100,mirror:p.mirror,motion:l.ref===14?'drift':l.ref===13?'sway':'still'})
+  }
+  const out={...obj,name,layers}
+  try{normalizeScene(out)}catch(e){$('sceneSize').textContent=e.message;return}
+  download(new Blob([JSON.stringify(out)],{type:'application/json'}),'.scene.json',name);dismiss()
+ })
+}
+function removeFromShelf(id){
+ form('Remove from Imported?','<p>Remove “'+esc(sceneName(id))+'” from this browser’s library? Existing timeline cuts, downloaded files and Drive originals will stay in place.</p>','Remove from library',()=>{
+  sceneShelf=sceneShelf.filter(i=>i!==id);dismiss();library();queueSave()
+ })
+}
+
+// Draw at the requested frame for scrubbing, preview and full resolution export alike.
+function lakeSunrise(){
+ const t=air.t
+ box(0,0,1280,720,grd('#7da7df','#ffdfa4'))
+ const glow=ctx.createRadialGradient(888,161,37,888,161,246)
+ glow.addColorStop(0,'#ffe59fcd');glow.addColorStop(1,'#ffba9100')
+ box(640,0,560,410,glow);dot(888,161,59,'#fff3c5')
+ for(const [x,y,s] of [[118,100,1.2],[638,124,.66],[1100,81,1.36],[745,202,.77],[55,221,1.04]]){
+  save(x+36*breeze(x),y,0,s);ctx.globalAlpha=.64
+  path('M-113 0Q-108 -9 -58 -11Q-43 -46 -13 -27Q15 -24 19 -13Q40 -24 62 -6L125 -2Q65 4 -113 0Z','#fff0d8')
+  box(-14,7,112,3,'#ffe7cc',3);restore()
+ }
+ for(const [x,y,s] of [[90,160,.95],[584,156,.95],[1015,190,1],[1130,114,1.2],[342,54,1.3]]){
+  save(x,y,0,s)
+  path('M-316 294L-182 154L-162 159L-56 46L-22 34L0 0L9 27L30 10L68 76L92 71L151 145L167 142L350 298Z','#8887ac')
+  path('M0 0L9 27L30 10L68 76L92 71L151 145L167 142L290 266L154 201L92 107L117 169L31 51L50 119L16 82L-9 126Z','#686e99')
+  path('M-156 152L-56 46L-22 34L0 0L9 27L30 10L68 76L92 71L132 122L90 94L70 114L24 48L34 83L0 40L-59 126L-48 82L-91 122L-83 101Z','#ffe6dc')
+  path('M0 0L9 27L30 10L68 76L92 71L132 122L90 94L70 114L24 48L34 83L0 40L-19 61Z','#c8cae2')
+  restore()
+ }
+ path('M0 190Q125 185 285 292Q352 331 496 302Q642 250 763 230Q840 212 1079 296L1280 226V410H0Z','#6c81a3')
+ path('M0 338Q165 285 335 332T698 329Q901 273 1022 273L1280 224V410H0Z','#526e8b')
+ path('M0 223Q45 226 229 313Q390 360 598 366L730 373H0ZM1280 248Q1153 249 1076 307Q977 349 773 373H1280Z','#375d74')
+ for(let j=0;j<43;j++){
+  const x=(j*83)%1280,y=367-6*Math.sin(j),w=8+j%11
+  box(x,y-9,w,14,['#dbad88','#ffe3c5','#9cb5b9'][j%3])
+  box(x-1,y-12,w+2,3,'#994e4e');box(x+3,y-6,3,6,'#69637b')
+ }
+ box(0,366,1280,4,'#375d74')
+ const water=ctx.createLinearGradient(0,370,0,515)
+ water.addColorStop(0,'#9ecbd3');water.addColorStop(1,'#4d99ad')
+ box(0,370,1280,170,water)
+ for(let j=0;j<99;j++){
+  let x=j*157%1293,y=373+j*57%124,u=air.weather?Math.sin(2.4*t+j*.76):0
+  box(x+5*u,y,9+j%42+5*u,2,j%2?'#e6f0d869':'#28688e47',1)
+ }
+ for(let j=0;j<27;j++){
+  const x=884+Math.sin(j*9)*(10+j*2.6),u=air.weather?Math.cos(3*t+j):0
+  box(x-15+7*u,372+j*4.6,30+14*u,2.6,'#fff0bda8',2)
+ }
+ for(let [x,y,s,c] of [[258,423,.59,'#f2bd46'],[967,453,.92,'#e07649'],[1093,410,.38,'#e98761']]){
+  let phase=air.weather?Math.sin(t*2.2+x):0
+  save(x+11*phase,y+2*phase,2*phase,s)
+  dot(0,5,62,'#22546855',0,4)
+  path('M-66 -13Q-41 -3 66 -15L47 0H-38Z','#314760')
+  path('M-66 -13Q-32 -15 66 -15L55 -8H-52Z',c)
+  line(-27,-15,-27,-38,'#563e48',3);line(33,-15,33,-38,'#563e48',3)
+  path('M-39 -36L-20 -47H21L45 -36Z',c)
+  restore()
+ }
+ path('M0 473Q270 495 645 502T1280 470V720H0Z','#99bc72')
+ path('M0 518Q377 574 867 537Q1086 525 1280 521V720H0Z','#bed276')
+ path('M0 584Q387 533 773 555T1280 561V662Q923 701 511 670T0 698Z','#efc994')
+ for(let j=0;j<120;j++){
+  const x=j*179%1280,y=576+j*49%78
+  dot(x,y,2+j%10,j%3?'#ddad7c6b':'#fff0bf78',0,1+j%2)
+ }
+ path('M0 628Q155 642 314 720H0ZM1280 639Q1151 640 910 720H1280Z','#72ab66')
+ for(let j=0;j<39;j++){
+  const x=(j%2?0:1020)+j*47%260,y=682+j*91%39
+  save(x,y,11*breeze(j),.8+j%4*.15)
+  line(0,0,-6,-15,'#559665',3);line(0,0,6,-18,'#559665',3)
+  if(j%3){dot(6,-18,5,j%2?'#fff3d5':'#ffc156');dot(6,-18,2,'#ea874d')}
+  restore()
+ }
+ flock(0)
+}
+function paintScene(def,p,f,id){
+ const old=air,m={...def.motion,...p}
+ air={t:f/doc.fps*(m.speed??100)/100,wind:m.wind!==false,birds:m.birds!==false,weather:m.weather!==false}
+ try{
+  if(def.base==='image'){
+   const im=images.get(id)
+   if(im){
+    const scale=Math.max(1280/im.width,720/im.height)*(air.wind?1.05+.05*Math.sin(air.t*pi/6-pi/2):1)
+    ctx.drawImage(im,(1280-im.width*scale)/2,(720-im.height*scale)/2,im.width*scale,im.height*scale)
+   }
+   flock(0);sceneryDetails(0)
+  }else if(def.base==='lake')lakeSunrise()
+  else{background(def.base);sceneryDetails(def.base)}
+  for(const [j,layer] of def.layers.entries()){
+   let {x,y,size,prop:name,angle=0,motion,mirror}=layer
+   if(motion==='float')y+=11*breeze(j)
+   if(motion==='drift')x+=36*breeze(j)
+   if(motion==='sway')angle+=5*breeze(j)
+   save(x,y,angle,mirror?-size:size,size);prop(props.indexOf(name));restore()
+  }
+ }finally{air=old}
+}
+function scenePicker(p){
+ const all=[...new Set([...sceneShelf,...Object.values(scene().k).map(v=>v.set)])].filter(i=>typeof i==='string'&&media.has(i))
+ const extra=all.map(id=>'<option value="'+esc(id)+'" '+(p.set===id?'selected':'')+'>'+esc(sceneName(id))+'</option>').join('')
+ return section('Scene','Image',field('At the playhead','<select id="sceneSelect" data-p="set">'+(extra?'<optgroup label="Imported">'+extra+'</optgroup>':'')+'<optgroup label="Studio">'+opt(sets,p.set)+'</optgroup></select>')+
+  pair(btn('background','Upload','Import scene','light','Import',15),btn('saveScene','Download','Download scene','light','Download',15))+'<p>Choose a scene at a new time to create a cut.</p>')+environmentControls(p)
+}
+function sceneTiles(q){
+ const all=[...sceneShelf,...sets.keys()],currentSet=state(scene()).set
+ let html=''
+ for(const [i,id] of all.entries()){
+  const n=sceneName(id),isCustom=typeof id==='string',def=media.get(id)?.scene
+  const type=isCustom?def?.category:indoorSets.includes(id)?'Indoor':'Outdoor'
+  if(!n.toLowerCase().includes(q)||filter!=='All'&&(filter==='Imported'?!isCustom:type!==filter))continue
+  html+='<div class="sceneCard"><button type="button" class="tile wide '+(currentSet===id?'chosen':'')+'" data-do="'+(isCustom?'applyScene-'+i:'tile-'+id)+'" title="'+esc('Set scene to '+n)+'"><canvas data-index="'+i+'" width="448" height="252"></canvas><span>'+esc(n)+'</span></button>'+(isCustom?btn('forgetScene-'+i,'X','Remove '+n+' from Imported','forget','',14):'')+'</div>'
+ }
+ $('items').innerHTML=html?'<div class="gallery sets">'+html+'</div>':filter==='Imported'&&!q?'<p>Import a picture or a scene file to keep it here.</p>':'<p>No matches found.</p>'
+ for(const cv of $('items').querySelectorAll('canvas')){
+  const id=all[+cv.dataset.index]
+  thumb(cv,{type:'scene',k:{0:{set:id,...sceneDefaults(id)}}})
+ }
 }
 
 </script>
@@ -1599,7 +1946,7 @@ function thumb(cv,l){
    let size=h/(w===h?233:a.head===11?340:300)
    actor(a,{...neutral,x:w*.5,y:h/2+size*(w===h?312:299),size:size*100,tilt:a.head%2?-4:3,turn:a.head%2?-7:8,exp:a.head%2?1:0},.12)
   }else if(l.type==='scene'){
-   let n=state(l).set;ctx.scale(w/1280,h/720);setArt(n,320)
+   let p=state(l);ctx.scale(w/1280,h/720);setArt(p.set,320,p,0)
   }else if(l.type==='prop'){
    box(0,0,w,h,'#f3f4f9');let [x,y]=dims[l.ref],s=Math.min(w*.85/x,h*.82/y);placed(l.ref,w/2,h*.5+y*.5*s,s)
   }
@@ -1613,25 +1960,27 @@ function library(){
  let char=category==='Characters',sc=category==='Scenes'
  if(char||sc||category==='Props'){
   s+='<label class="search">'+ico('Search',17)+'<input id="search" aria-label="Search library" placeholder="Search '+category.toLowerCase()+'"></label>'
-  if(char||sc)s+='<div class="chips">'+(char?['All','People','Animals']:['All','Indoor','Outdoor']).map(k=>btn('filter-'+k,null,k,k===filter?'on':'',k)).join('')+'</div>'
-  $('library').innerHTML=s+'<div class="scroller" id="items"></div>'+(char?'<div class="artist">'+btn('uploadCast','Upload','Upload character','wide primary','Upload character',16)+btn('creator','UserRoundPlus','Create character','on','Create',15)+btn('drive','CloudCheck','Google Drive','light','Drive',15)+'</div>':'')
+  if(char||sc)s+='<div class="chips '+(sc?'sceneFilters':'')+'">'+(char?['All','People','Animals']:['All','Indoor','Outdoor','Imported']).map(k=>btn('filter-'+k,null,k,k===filter?'on':'',k)).join('')+'</div>'
+  $('library').innerHTML=s+'<div class="scroller" id="items"></div>'+(char?'<div class="artist">'+btn('uploadCast','Upload','Upload character','wide primary','Upload character',16)+btn('creator','UserRoundPlus','Create character','on','Create',15)+btn('drive','CloudCheck','Google Drive','light','Drive',15)+'</div>':sc?'<div class="artist sceneActions">'+btn('background','Upload','Import scene','primary','Import scene',15)+btn('sceneDrive','CloudCheck','Google Drive scenes','light','Drive',15)+'</div>':'')
   $('search').oninput=tiles;tiles();return
  }
  let panel=''
  if(category==='Text')panel='<textarea id="caption" style="height:92px;padding:10px" maxlength="400" placeholder="Type your text"></textarea>'+btn('text','Plus','Add text','primary','Add text')+'<p>Style your text in the inspector and animate it with keyframes.</p>'
- if(category==='Uploads')panel=btn('uploadCast','UsersRound','Upload character','on','Upload character')+btn('image','Image','Add picture','primary','Add picture')+btn('background','Upload','Import background','light','Add background')+'<p>Use a PNG, JPG or WebP. Pictures move as one layer. Backdrops fill the stage from the playhead.</p>'
+ if(category==='Uploads')panel=btn('uploadCast','UsersRound','Upload character','on','Upload character')+btn('image','Image','Add picture','primary','Add picture')+btn('background','Upload','Import scene','light','Import scene')+'<p>Use a PNG, JPG or WebP. Pictures move as one layer. Backdrops fill the stage from the playhead.</p>'
  if(category==='Audio')panel=btn('audio','AudioLines','Import audio','primary','Import audio')+btn('testVoice','Play','Try sample voice','light','Try sample voice')+'<p>Select a character before adding dialogue. Set the mouth to Auto for lip sync.</p><p>For ambience, select No character under Dialogue.</p>'
  $('library').innerHTML=s+'<div class="controls scroller">'+panel+'</div>'
 }
 function tiles(){
- let q=$('search').value.toLowerCase().trim(),char=category==='Characters',sc=category==='Scenes',list=char?[...catalog,...cast.map((_,i)=>look(i))]:sc?sets:props
+ const q=$('search').value.toLowerCase().trim()
+ if(category==='Scenes')return sceneTiles(q)
+ const char=category==='Characters',list=char?[...catalog,...cast.map((_,i)=>look(i))]:props
  let html=list.map((s,i)=>{
-  let name=char?s.name:s,animal=char&&[4,7,11,13].includes(s.head),indoor=[1,3,8,11,13].includes(i)
-  if(!name.toLowerCase().includes(q)||filter!=='All'&&(char?(filter==='Animals')!==animal:(filter==='Indoor')!==indoor))return ''
-  return '<button type="button" class="tile '+(sc&&state(scene()).set===i?'chosen':'')+'" data-do="tile-'+i+'" title="'+esc((sc?'Set scene to ':'Add ')+name)+'"><canvas data-index="'+i+'" width="'+(sc?448:240)+'" height="'+(sc?252:211)+'"></canvas><span>'+esc(name)+'</span></button>'
+  let name=char?s.name:s,animal=char&&[4,7,11,13].includes(s.head)
+  if(!name.toLowerCase().includes(q)||char&&filter!=='All'&&(filter==='Animals')!==animal)return ''
+  return '<button type="button" class="tile" data-do="tile-'+i+'" title="'+esc('Add '+name)+'"><canvas data-index="'+i+'" width="240" height="211"></canvas><span>'+esc(name)+'</span></button>'
  }).join('')
- $('items').innerHTML=html?'<div class="gallery '+(sc?'sets':'')+'">'+html+'</div>':'<p>No matches found.</p>'
- $('items').querySelectorAll('canvas').forEach(cv=>{let i=+cv.dataset.index;thumb(cv,char?{type:'actor',style:list[i]}:sc?{type:'scene',k:{0:{set:i}}}:{type:'prop',ref:i})})
+ $('items').innerHTML=html?'<div class="gallery">'+html+'</div>':'<p>No matches found.</p>'
+ $('items').querySelectorAll('canvas').forEach(cv=>{let i=+cv.dataset.index;thumb(cv,char?{type:'actor',style:list[i]}:{type:'prop',ref:i})})
 }
 function createCharacter(edit=false){
  let l=current(),style=copy(edit?l.style:look(0))
@@ -1707,7 +2056,7 @@ function inspector(){
  if(!l.locked&&(l.type==='actor'||l.style?.images))html+=optionsStrip(p,l)
  if(l.locked)html+='<div class="controls">'+btn('unlock','Lock','Unlock layer','light','Unlock layer')+'</div>'
  else if(l.type==='scene'){
-  html+=section('Scene','Image',field('At the playhead','<select data-p="set">'+(typeof p.set==='string'?'<option selected disabled>Custom background</option>':'')+opt(sets,p.set)+'</select>')+btn('background','Upload','Upload background','light','Upload background')+'<p>Choose a scene at a new time to create a cut.</p>')+environmentControls(p)
+  html+=scenePicker(p)
  }else if(l.type==='audio'){
   html+=section('Dialogue','AudioLines',field('Lip sync with','<select data-l="target"><option value="">No character</option>'+doc.layers.filter(a=>a.type==='actor').map(a=>'<option value="'+a.id+'" '+(a.id===l.target?'selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select>')+num('start','Start',l.start/doc.fps,0,doc.frames/doc.fps,'s','l')+num('volume','Volume',l.volume,0,150,'%','l')+'<p>Use Auto mouth for movement based on volume and tone. Adjust individual shapes under Face & lips.</p>')
  }else{
@@ -1735,6 +2084,7 @@ function inspector(){
 function syncFields(){
  if(!current())return
  let p=state()
+ if(current().type==='scene'&&$('sceneSelect')&&$('sceneSelect').value!==String(p.set)){inspector();if(category==='Scenes'&&$('search'))tiles();return}
  for(let e of $('detail').querySelectorAll('[data-do^="hand-"],[data-do^="fingers-"]')){
   let [kind,side,index]=e.dataset.do.split('-'),h=p['hand'+side]
   e.classList.toggle('on',kind==='hand'?h===+index:Array.isArray(h))
@@ -1745,12 +2095,14 @@ function syncFields(){
   let k=el.dataset.p
   if(el.type==='checkbox')el.checked=p[k]!==false
   else if(k==='speed')el.value=p.speed??100
+  else if(k==='set')el.value=String(p.set)
   else if(p[k]!=null)el.value=round(p[k])
  }
 }
 $('inspector').oninput=e=>{
  let el=e.target,d=el.dataset,l=current()
  if(!l||l.locked||el.type==='number'&&el.value==='')return
+ if(d.p==='set')return sceneChange(/^\d+$/.test(el.value)?Number(el.value):el.value)
  if(editor!==el){before();editor=el}
  let v=el.type==='checkbox'?el.checked:['number','range'].includes(el.type)?clamp(+el.value,+el.min,+el.max):el.value
  if(d.l){
@@ -1761,7 +2113,6 @@ $('inspector').oninput=e=>{
  }else if(d.p){
   if(d.p==='exp')changeHeld('exp',+v)
   else key({[d.p]:el.type==='checkbox'?v:+v})
-  if(l.type==='scene'&&d.p==='set')l.name=times(l.k).length>1?'Scenes':sets[+v]
  }
  draw();syncFields();queueSave()
 }
@@ -1861,7 +2212,7 @@ function tracks(){
   let on=active===l.id,audio=l.type==='audio'
   names+='<div data-id="'+l.id+'" class="'+(on?'on':'')+'">'+avatar(l)+'<span class="cut">'+esc(l.name)+'</span>'+flex+btn('eye-'+l.id,l.hidden?'EyeOff':'Eye','Toggle visibility or mute','','',15)+btn('lock-'+l.id,l.locked?'Lock':'LockOpen','Lock or unlock layer','','',14)+'</div>'
   let end=audio?Math.min(doc.frames,l.start+(sounds.get(l.src)?.buffer.duration||0)*doc.fps):Math.min(doc.frames,l.end??doc.frames)
-  html+='<div class="lane" data-id="'+l.id+'" style="--lc:'+l.color+';opacity:'+(l.hidden?.44:1)+'"><div class="strip '+(on?'active':'')+'" style="left:'+px(l.start)+'px;width:'+Math.max(2,px(end)-px(l.start))+'px">'+(l.type==='scene'?'<span>'+esc(sets[state(l).set]||'Custom background')+'</span>':audio?'<canvas data-wave="'+esc(l.src)+'" style="width:100%;height:100%" width="1400" height="60"></canvas>':'')+'</div>'
+  html+='<div class="lane" data-id="'+l.id+'" style="--lc:'+l.color+';opacity:'+(l.hidden?.44:1)+'"><div class="strip '+(on?'active':'')+'" style="left:'+px(l.start)+'px;width:'+Math.max(2,px(end)-px(l.start))+'px">'+(l.type==='scene'?'<span>'+esc(sceneName(state(l).set))+'</span>':audio?'<canvas data-wave="'+esc(l.src)+'" style="width:100%;height:100%" width="1400" height="60"></canvas>':'')+'</div>'
   if(!audio)for(let t of times(l.k))if(t<=doc.frames)html+='<div class="diamond '+(on&&t===frame?'here':'')+'" data-f="'+t+'" style="left:'+px(t)+'px" title="'+clock(t)+'"></div>'
   html+='</div>'
  }
@@ -1922,7 +2273,7 @@ function settings(){
  })
 }
 function guide(){
- dialog('Studio guide','<div class="form"><h3>Build a shot</h3><p>Click a character or prop to add it at the playhead. Choose Create to design a character, or Upload character to import one. Download a reusable file from the character menu. Drive opens the optional shared library. Scenes change at the playhead. Select a background layer to control birds, wind and ambient motion. Press Space to see the movement.</p><h3>Pose a character</h3><p>Select View or Face above Transform for angles and expressions. Walk and Run use a side view automatically. Choose Left or Right before adding a motion to set its direction. Drag to move. Use corners to resize and the top handle to rotate. Select Pose (B) to drag the wrists, elbows, feet, knees, head or hips. Press V to return to selection. Open Arms & hands to choose a gesture or edit each finger. Two custom hand keyframes animate the fingers between poses.</p><h3>Animate</h3><p>Move the playhead and edit a pose to make a keyframe. Drag a diamond to change its timing. K inserts a pose. The menu beside Keyframe lets you copy or delete it. Motion presets replace keys within their interval.</p><h3>Voice and export</h3><p>Select a character before importing dialogue. Auto estimates mouth shapes from sound. Override them under Face & lips and set Auto on a later key to resume. Choose Export for a WebM video or a single PNG.</p><h3>Shortcuts</h3><p>Space plays or pauses. Left and right step by frame. Ctrl Z undoes. Ctrl D duplicates. Ctrl S downloads the project with its media. F toggles focus mode.</p><small>This browser stores one draft. Download your project before clearing site data or switching devices.</small></div>')
+ dialog('Studio guide','<div class="form"><h3>Build a shot</h3><p>Click a character or prop to add it at the playhead. Choose Create to design a character, or Upload character to import one. Download a reusable file from the character menu. Drive opens the optional shared library. In Scenes, use Import scene for pictures, .scene.json files or backgrounds from a project. Click Drive to browse shared scenes. Select a background and choose Download to save it with its effects. Scenes change at the playhead. Select a background layer to control birds, wind and ambient motion. Press Space to see the movement.</p><h3>Pose a character</h3><p>Select View or Face above Transform for angles and expressions. Walk and Run use a side view automatically. Choose Left or Right before adding a motion to set its direction. Drag to move. Use corners to resize and the top handle to rotate. Select Pose (B) to drag the wrists, elbows, feet, knees, head or hips. Press V to return to selection. Open Arms & hands to choose a gesture or edit each finger. Two custom hand keyframes animate the fingers between poses.</p><h3>Animate</h3><p>Move the playhead and edit a pose to make a keyframe. Drag a diamond to change its timing. K inserts a pose. The menu beside Keyframe lets you copy or delete it. Motion presets replace keys within their interval.</p><h3>Voice and export</h3><p>Select a character before importing dialogue. Auto estimates mouth shapes from sound. Override them under Face & lips and set Auto on a later key to resume. Choose Export for a WebM video or a single PNG.</p><h3>Shortcuts</h3><p>Space plays or pauses. Left and right step by frame. Ctrl Z undoes. Ctrl D duplicates. Ctrl S downloads the project with its media. F toggles focus mode.</p><small>This browser stores one draft. Download your project before clearing site data or switching devices.</small></div>')
 }
 function run(id,el){
  if(id==='close')return dismiss()
@@ -1935,6 +2286,8 @@ function run(id,el){
   body.classList.toggle('noLib',same);if(innerWidth<=800)body.classList.add('noRight')
   filter='All';category=b;library();bar();return
  }
+ if(a==='applyScene')return sceneChange(sceneShelf[+b])
+ if(a==='forgetScene')return removeFromShelf(sceneShelf[+b])
  if(a==='filter'){filter=b;library();return}
  if(a==='tile'){
   let i=+b
@@ -1964,7 +2317,7 @@ function run(id,el){
  case 'guide':return guide()
  case 'save':return download(new Blob([JSON.stringify(bundle())],{type:'application/json'}),'.celroom.json')
  case 'open':return choose('.json,application/json',async f=>{await restoreProject(JSON.parse(await f.text()));notify('Project restored')})
- case 'new':case 'sample':return form(id==='new'?'Start a new animation?':'Load the park scene?','<p>This replaces this browser’s current draft. Your custom characters stay in the library.</p>'+btn('save','Save','Download current project','light','Download current project'),id==='new'?'Create project':'Load sample',()=>{dismiss();loadProject(example(id==='new'));queueSave()})
+ case 'new':case 'sample':return form(id==='new'?'Start a new animation?':'Load the park scene?','<p>This replaces this browser’s current draft. Your custom characters and imported scenes stay in the library.</p>'+btn('save','Save','Download current project','light','Download current project'),id==='new'?'Create project':'Load sample',()=>{dismiss();loadProject(example(id==='new'));queueSave()})
  case 'name':case 'rename':{
   let o=id==='name'?l:doc,k=id==='name'?'name':'title'
   form(id==='name'?'Rename layer':'Rename project',field('Name','<input id="newName" required maxlength="80" value="'+esc(o[k])+'">'),'Rename',()=>{before();o[k]=$('newName').value.trim()||o[k];dismiss();changed()});$('newName').select();return
@@ -1972,6 +2325,8 @@ function run(id,el){
  case 'creator':return createCharacter()
  case 'uploadCast':return uploader()
  case 'drive':return driveLibrary()
+ case 'sceneDrive':return driveLibrary(true)
+ case 'saveScene':return downloadScene()
  case 'angles':return chooseLook(false)
  case 'feelings':return chooseLook(true)
  case 'editArt':return editPictures(l)
@@ -1979,7 +2334,8 @@ function run(id,el){
  case 'customize':return createCharacter(true)
  case 'preview':return preview()
  case 'export':return exportOptions()
- case 'image':case 'audio':case 'background':return importAsset(id)
+ case 'background':return sceneUploader()
+ case 'image':case 'audio':return importAsset(id)
  case 'testVoice':return importAsset('audio',true)
  case 'text':{let text=$('caption').value.trim()||'Your text';return add(make('text',text.slice(0,24),{text,size:72,font:'Arial',bold:true,outline:true,fill:'#ffffff'},{y:130,size:100}))}
  case 'motionList':
