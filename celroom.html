@@ -197,6 +197,50 @@ dialog.viewDialog{width:min(608px,96vw)}
 .exampleScene:hover{background:var(--lit)}
 @media(max-width:1300px){.sceneFilters button{font-size:11px;padding:0 3px}.sceneActions button{font-size:12px}}
 
+/* Props, sound and camera */
+.propCard{min-width:0;position:relative}
+.propCard em{position:absolute;top:6px;right:6px;color:var(--v);background:#ffffffeb;display:grid;place-items:center;width:21px;height:21px;border-radius:50%}
+.propCard .tile span,.fxTiles .tile span{font-size:12px;max-width:100%;line-height:18px}
+.propCard:has(.forget) .tile span{max-width:calc(100% - 30px)}
+.propCard .forget{height:18px;width:16px;position:absolute;bottom:1px;right:0}
+.partDialog{width:min(482px,95vw)}
+#partsPreview,#effectPreview{display:block;width:100%;border-radius:10px}
+.partRange{display:grid;grid-template-columns:65px 1fr 45px;align-items:center;gap:10px;height:34px;font-size:13px}
+.partRange output{text-align:right;font-variant-numeric:tabular-nums}
+#partFields .field{margin-top:6px}
+.sndSelectors,.fxSelect{padding:0 13px 10px;display:grid;gap:7px;min-width:0}
+.sndSelectors{grid-template-columns:1.16fr 1fr}
+.sndSelectors select,.fxSelect select{font-size:12px;height:32px;padding-left:6px}
+.sndSelectors small,.fxSelect small{font-size:12px;grid-column:1/-1}
+#sndCount{white-space:normal}
+.soundRow{display:flex;gap:6px;align-items:center;min-height:52px;border-bottom:1px solid #eff0f5}
+.soundRow>div{font-size:13px;font-weight:550;flex:1}
+.soundRow small{display:block;font-size:11.5px;font-weight:400;margin-top:2px}
+.soundRow button{width:24px;height:27px;padding:0;flex-shrink:0}
+.soundRow .listen{width:28px;height:28px;border-radius:50%;color:var(--v);background:var(--lit)}
+.soundRow .listening,.soundRow .listen:hover{background:var(--v);color:white}
+.soundRow .put{border:1px solid var(--line);color:var(--v)}
+.voiceBox{display:grid;gap:10px}
+.sndSelectors select,.soundRow,.fxFields,.fxGrid>div{min-width:0}
+.fxTiles{align-items:start}
+.fxTiles button{min-width:0}
+.fxTiles .tile span{white-space:normal;line-height:1.3}
+.fxName{color:#21675e;background:#f4fbf9}
+.fxLane button{height:calc(100% - 8px);position:absolute;padding:0 3px;border:1px solid #6ccabb;background:#cdf2eb;color:#146553;font-size:12px}
+.fxLane button:hover{background:#a8e6da}
+.fxModal{width:min(762px,95vw)}
+.fxGrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(230px,1fr);gap:21px}
+.fxFields,#zoomSettings{display:grid;gap:11px;align-content:start;font-size:13px}
+.fxFields button{font-size:12px}
+.effectView p{font-size:13px}
+.effectView .row{padding:7px 0 11px}
+#fxTime{min-width:45px;text-align:right;white-space:nowrap}
+#effectError{color:#ab382d;font-size:13px}
+#effectError:empty{display:none}
+#timeTools button[data-do=openFX]{color:var(--v)}
+@media(max-height:805px){nav{gap:3px;padding-top:8px}nav button{height:54px;gap:4px}}
+@media(max-width:650px){.fxGrid{grid-template-columns:1fr;gap:12px}#effectPreview{max-height:24vh;object-fit:contain}.fxModal .form{padding:4px 15px 16px}.fxFields{gap:7px}.effectView .row{padding:2px 0}#timeTools button[data-do=openFX] span{display:none}#timeTools{gap:2px;overflow:auto}}
+
 </style></head>
 <body>
 <header><div class="logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PHJlY3QgeD0iMiIgeT0iOCIgd2lkdGg9IjI3IiBoZWlnaHQ9IjI4IiByeD0iOCIgZmlsbD0iI2EyOTRmZiIgdHJhbnNmb3JtPSJyb3RhdGUoLTEyIDE1IDIyKSIvPjxyZWN0IHg9IjgiIHk9IjMiIHdpZHRoPSIzMCIgaGVpZ2h0PSIzMCIgcng9IjkiIGZpbGw9IiM2ODQ1ZjQiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xOSAxMXEtMi0xLTIgMnYxMXEwIDIgMiAxbDEwLTZxMi0xIDAtMloiLz48L3N2Zz4K" alt="" width="34">Celroom</div><i></i><button data-do="file" id="filename" title="Project menu"></button><span id="saved"></span><b></b><div class="row" id="tools"></div></header>
@@ -428,7 +472,7 @@ function actor(style,p,t,selected=false){
  if(selected){ctx.setLineDash([8,6]);ctx.strokeStyle='#714ce4';ctx.lineWidth=3;ctx.strokeRect(-125,-445,250,457);ctx.setLineDash([]);for(let a of [-125,125])for(let b of [-445,12])box(a-6,b-6,12,12,'#714ce4',2)}
  restore()
 }
-const neutral={view:0,viewLock:false,x:640,y:616,size:108,spin:0,bend:0,mirror:false,armL:15,armR:15,elbowL:-6,elbowR:-6,wristL:0,wristR:0,handL:0,handR:0,legL:7,legR:7,kneeL:0,kneeR:0,ankleL:0,ankleR:0,tilt:0,nod:0,turn:0,blink:0,exp:0,mouth:0,eyes:0,alpha:100,ease:0}
+const neutral={door:0,wheel:0,view:0,viewLock:false,x:640,y:616,size:108,spin:0,bend:0,mirror:false,armL:15,armR:15,elbowL:-6,elbowR:-6,wristL:0,wristR:0,handL:0,handR:0,legL:7,legR:7,kneeL:0,kneeR:0,ankleL:0,ankleR:0,tilt:0,nod:0,turn:0,blink:0,exp:0,mouth:0,eyes:0,alpha:100,ease:0}
 function fresh(){
  let a={...neutral,x:428,tilt:-6,turn:23,eyes:20,armR:64,elbowR:91,handR:1},b={...neutral,x:848,tilt:7,turn:-22,eyes:-23,exp:1,armL:28,elbowL:16}
  return {shots:{0:0},actors:[{n:0,id:1,k:{0:a,13:{...a,elbowR:120,tilt:2},24:{...a,elbowR:70,tilt:-8},38:{...a,elbowR:124,tilt:2},54:{...a,elbowR:79},68:{...a,armR:22,elbowR:-9,handR:0},90:{...a,armR:22,elbowR:5,exp:5,handR:0},115:{...a,armR:32,elbowR:12,handR:0},144:a}},{n:1,id:2,k:{0:b,29:{...b,tilt:-3},46:{...b,armL:65,elbowL:90,handL:4,exp:0},68:{...b,armL:72,elbowL:98,handL:4},76:{...b,y:630,legL:28,legR:28,kneeL:-54,kneeR:-54},88:{...b,y:503,legL:17,legR:23,kneeL:37,kneeR:38,armL:120,armR:124,elbowL:20,elbowR:23,handL:1,handR:1,exp:0},102:{...b,y:624,legL:23,legR:23,kneeL:-44,kneeR:-44,exp:0},122:{...b,tilt:-8,exp:0},144:b}}]}
@@ -702,6 +746,7 @@ function prop(i){
  case 16:box(-90,-167,180,165,'#d7975a',5,5);box(-20,-164,40,67,'#efc891');line(-86,-137,86,-137,black,3);break
  case 17:box(-12,-182,24,182,'#7f4938',3,5);box(-127,-212,254,104,'#ffd578',5,6);break
  case 18:box(-120,-164,240,162,'#ffedb9',4,6);box(-33,-86,66,84,'#558fb1',2,5);path('M-152 -153L0 -265L152 -153Z','#e86246',6);dot(15,-42,5,black);break
+ case 20:motorCar();break
  case 19:line(0,-136,0,0,'#328963',12);for(let j=0;j<7;j++){save(0,-137,j*360/7);dot(0,-41,25,cream,4,38);restore()}dot(0,-137,38,'#ffbf40',4)
  }
 }
@@ -863,7 +908,7 @@ function historyMove(dir){
 }
 function bundle(forDraft=false){
  let ids=new Set(doc.layers.flatMap(l=>l.type==='scene'?Object.values(l.k).map(p=>p.set):[l.src]))
- if(forDraft)for(const id of sceneShelf)ids.add(id)
+ if(forDraft)for(const id of [...sceneShelf,...propShelf,...soundShelf])ids.add(id)
  for(let s of [...doc.saved,...doc.layers.map(l=>l.style),...(forDraft?catalog:[])])if(s?.images)for(let id of s.images)if(id)ids.add(id)
  return {doc,media:[...ids].filter(i=>media.has(i)).map(i=>media.get(i))}
 }
@@ -875,19 +920,28 @@ function persist(){
  if(!db)return saveWarn()
  let revision=saveRev
  try{
- let tx=db.transaction('data','readwrite');tx.objectStore('data').put({...bundle(true),catalog,sceneShelf},'recent')
+ let tx=db.transaction('data','readwrite');tx.objectStore('data').put({...bundle(true),catalog,sceneShelf,propShelf,soundShelf},'recent')
  tx.oncomplete=()=>{if(revision===saveRev){dirty=false;$('saved').innerHTML=ico('CloudCheck');$('saved').title='Saved on this device'}}
  tx.onabort=saveWarn
  }catch{saveWarn()}
 }
 function checkProject(d){
  if(d?.version!==2||!Array.isArray(d.layers)||d.layers.at(-1)?.type!=='scene'||typeof d.title!=='string'||![12,24,25,30,60].includes(d.fps)||!Number.isSafeInteger(d.frames)||d.frames<1||d.frames>1500000)throw Error('Choose a Celroom project.')
+ checkEffects(d)
  if(d.saved&&(!Array.isArray(d.saved)||d.saved.some(s=>!validCast(s)||(s.images&&!Array.isArray(s.images)))))throw Error('Invalid cast.')
  for(let l of d.layers){
   if(!Object.hasOwn(kinds,l.type)||typeof l.name!=='string'||!/^[\da-f-]{32,36}$/i.test(l.id)||!/^#[\da-f]{6}$/i.test(l.color)||!l.k||!Object.keys(l.k).length)throw Error('Invalid layer.')
   if(l.type==='actor'&&!validCast(l.style))throw Error('Unknown character.')
   if(l.style?.images&&(!Array.isArray(l.style.images)||l.style.images.length>8||l.type!=='image'))throw Error('Unexpected angle artwork.')
-  if(l.type==='prop'&&(!Number.isInteger(l.ref)||!dims[l.ref]))throw Error('Unknown prop.')
+  if(l.type==='prop'){
+   if(!Number.isInteger(l.ref)||(!dims[l.ref]&&l.ref!==21))throw Error('Unknown prop.')
+   if(l.ref===21&&(![l.w,l.h].every(n=>Number.isFinite(n)&&n>0&&n<=5000)||typeof l.src!=='string'))throw Error('Missing prop dimensions.')
+   if(l.rig)l.rig=safeRig(l.ref,l.rig)
+   for(const k of Object.values(l.k)){
+    k.door??=0;k.wheel??=0
+    if(!Number.isFinite(k.door)||!Number.isFinite(k.wheel))throw Error('Invalid moving parts.')
+   }
+  }
   for(let v of Object.values(l.k)){v.view??=0;v.viewLock??=false;if(!Number.isInteger(v.view)||!views[v.view])throw Error('Invalid viewing angle.')}
   if(l.type==='actor')for(let key of Object.values(l.k))for(let h of [key.handL,key.handR]){
    if(Array.isArray(h)?h.length!==6||h.some(v=>!Number.isFinite(v)||v<0||v>100):!Number.isInteger(h)||!palms[h])throw Error('Invalid hand gesture.')
@@ -902,9 +956,17 @@ function loadProject(data){
 }
 async function restoreProject(obj,auto=false){
  checkProject(obj.doc)
- const incoming=[]
+ const incoming=[],objects=[],effects=[]
  for(let item of obj.media||[]){
-  if(item.type==='scene'){
+  if(typeof item.id!=='string'||!(/^[\da-f-]{32,36}$/i.test(item.id)||/^sfx-\d{1,5}$/.test(item.id)))throw Error('Invalid media reference.')
+  if(item.type==='object'){
+   let id=item.id
+   if(media.has(id)&&JSON.stringify(media.get(id))!==JSON.stringify(item)){
+    id=uid();for(const l of obj.doc.layers)if(l.type==='prop'&&l.src===item.id)l.src=id
+   }
+   const def=item.def
+   objects.push(await registerObject({...def,format:'celroom-prop',version:1,base:def.ref===21?'image':props[def.ref],image:item.data},id))
+  }else if(item.type==='scene'){
    if(typeof item.id!=='string'||!/^[\da-f-]{32,36}$/i.test(item.id))throw Error('Invalid scene ID.')
    const def={...item.scene,format:'celroom-scene',version:1,image:item.data}
    let id=item.id
@@ -913,9 +975,15 @@ async function restoreProject(obj,auto=false){
     for(const p of Object.values(obj.doc.layers.at(-1).k))if(p.set===item.id)p.set=id
    }
    incoming.push(await sceneAsset(def,id))
-  }else await register(item)
+  }else{
+   await register(item)
+   if(item.type==='audio'&&item.effect&&!item.generated)effects.push(item.id)
+  }
  }
  if(auto&&saveRev)return
+ for(const l of obj.doc.layers)if(l.type==='prop'&&l.ref===21&&!images.has(l.src))throw Error('Missing prop image.')
+ propShelf=auto&&Array.isArray(obj.propShelf)?obj.propShelf.filter(id=>objects.includes(id)):[...new Set([...objects,...propShelf])]
+ soundShelf=auto&&Array.isArray(obj.soundShelf)?obj.soundShelf.filter(id=>effects.includes(id)):[...new Set([...effects,...soundShelf])]
  if(auto)catalog=obj.catalog||[]
  if(auto&&Array.isArray(obj.sceneShelf))sceneShelf=obj.sceneShelf.filter(id=>incoming.includes(id))
  else sceneShelf=[...new Set([...incoming,...sceneShelf])]
@@ -952,8 +1020,9 @@ function setArt(n,w,p={},f=0){
  ctx.drawImage(cache.get(id),0,0,1280,720)
 }
 function font(l){return (l.bold?'bold ':'')+l.size+'px '+l.font}
-function render(cv,f=frame){
+function renderBase(cv,f=frame,camera){
  drawing(cv);save(0,0,0,cv.width/1280);box(0,0,1280,720,white)
+ if(camera){ctx.translate(camera.x,camera.y);ctx.scale(camera.z,camera.z)}
  for(let l of doc.layers.slice().reverse()){
   if(!visible(l,f)||l.type==='audio')continue
   let p=pose(l,f)
@@ -974,7 +1043,7 @@ function render(cv,f=frame){
     air={t:f/doc.fps*(bg.speed??100)/100,wind:bg.wind!==false,birds:true,weather:true}
     if(l.ref===14)ctx.translate(26*breeze(1),0)
     if(l.ref===13)ctx.rotate(.08*breeze(0))
-    prop(l.ref);air=prior
+    drawObject(l,p,(f-l.start)/doc.fps);air=prior
    }
    else if(l.type==='image'&&l.style?.images)drawPicture(l.style,p,l.w,l.h)
    else if(l.type==='image'&&images.has(l.src))ctx.drawImage(images.get(l.src),-l.w/2,-l.h,l.w,l.h)
@@ -1008,7 +1077,7 @@ function bounds(l,p){
   return [x,y,r-x,bt-y]
  }
  if(l.type==='text'){let c=$('render').getContext('2d');c.font=font(l);let w=c.measureText(l.text).width+18;return [-w/2,-l.size,w,l.size*1.28]}
- let [w,h]=l.type==='image'?[l.w,l.h]:dims[l.ref];return [-w/2,-h,w,h+4]
+ let [w,h]=l.type==='image'?[l.w,l.h]:objectSize(l);return [-w/2,-h,w,h+4]
 }
 function angle(p,q){return Math.atan2(p[0]-q[0],q[1]-p[1])/rad}
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),wrap=x=>(x+540)%360-180
@@ -1121,7 +1190,7 @@ function analyze(buffer){
  return {buffer,amp,cues}
 }
 async function register(item){
- if(!/^data:(audio\/|image\/(png|jpeg|webp);|application\/octet-stream;)/.test(item.data))throw Error('Unsupported media.')
+ if(!/^data:(audio\/|image\/(png|jpeg|webp);|application\/(octet-stream|ogg);)/.test(item.data))throw Error('Unsupported media.')
  if(item.type==='audio'){
   let ab=await (await fetch(item.data)).arrayBuffer()
   sounds.set(item.id,analyze(await sound().decodeAudioData(ab)))
@@ -1161,6 +1230,7 @@ function pause(){
  if($('previewBtn'))$('previewBtn').innerHTML=ico('Play')
 }
 function play(){
+ stopAudition()
  if(playing)return pause()
  if(frame>=doc.frames)frame=0
  playing=true;startTime=performance.now()-frame/doc.fps*1000;playAudio();transport()
@@ -1492,8 +1562,10 @@ async function driveJSON(url){
  return x
 }
 function driveLibrary(scenes=false){
- const previousURL=driveAddress(),kind=scenes?'scene':'character'
- dialog(scenes?'Google Drive scenes':'Google Drive library','<div class="form"><p>Upload '+(scenes?'pictures or .scene.json files to the scenes':'pictures or .character.json files to the characters')+' folder in Drive. Refresh to find new files.</p>'+field('Apps Script web app URL','<input type="url" id="driveURL" value="'+esc(previousURL)+'" placeholder="https://script.google.com/macros/s/…/exec">')+'<div class="row"><button class="primary wide" id="driveLoad">'+(previousURL?'Refresh library':'Connect library')+'</button><button class="light" id="driveClear">Reset</button></div><div role="status" id="driveState"></div><div id="driveItems"></div><small>Both libraries use the same address. Anyone with the link can read supported files. Use dedicated folders for public artwork only. See Drive/SETUP.txt in the ZIP.</small></div>','driveDialog')
+ const previousURL=driveAddress(),kind=typeof scenes==='string'?scenes:scenes?'scene':'character'
+ scenes=kind==='scene'
+ const extra=kind==='prop'||kind==='sound'
+ dialog(extra?'Google Drive '+kind+'s':scenes?'Google Drive scenes':'Google Drive library','<div class="form"><p>Upload '+(kind==='prop'?'pictures or .prop.json files to the props':kind==='sound'?'sound files to the sounds':scenes?'pictures or .scene.json files to the scenes':'pictures or .character.json files to the characters')+' folder in Drive. Refresh to find new files.</p>'+field('Apps Script web app URL','<input type="url" id="driveURL" value="'+esc(previousURL)+'" placeholder="https://script.google.com/macros/s/…/exec">')+'<div class="row"><button class="primary wide" id="driveLoad">'+(previousURL?'Refresh library':'Connect library')+'</button><button class="light" id="driveClear">Reset</button></div><div role="status" id="driveState"></div><div id="driveItems"></div><small>All libraries use the same address. Anyone with the link can read supported files. Use dedicated folders for public artwork only. See Drive/SETUP.txt in the ZIP.</small></div>','driveDialog')
  const input=$('driveURL'),get=$('driveLoad'),items=$('driveItems'),status=$('driveState')
  let revision=0
  const resetList=()=>{revision++;items.replaceChildren();get.disabled=false;get.textContent='Connect library';status.textContent=''}
@@ -1508,10 +1580,10 @@ function driveLibrary(scenes=false){
    let data=await driveJSON(endpoint)
    if(!get.isConnected||url!==input.value.trim()||rev!==revision)return
    if(data?.format!=='celroom-library'||!Array.isArray(data.files)||data.kind&&data.kind!==kind)throw Error('Wrong library format')
-   const legacy=scenes&&!data.kind
-   const files=data.files.filter(item=>typeof item?.id==='string'&&typeof item.name==='string'&&(/\.(png|jpe?g|webp)$/i.test(item.name)||(scenes?/\.scene\.json$/i:/\.character\.json$/i).test(item.name))).slice(0,150)
+   const legacy=kind!=='character'&&!data.kind
+   const files=extra?(legacy?[]:data.files.filter(item=>typeof item?.id==='string'&&typeof item.name==='string').slice(0,150)):data.files.filter(item=>typeof item?.id==='string'&&typeof item.name==='string'&&(/\.(png|jpe?g|webp)$/i.test(item.name)||(scenes?/\.scene\.json$/i:/\.character\.json$/i).test(item.name))).slice(0,150)
    try{localStorage.setItem(driveKey,url)}catch{}
-   status.textContent=legacy?'This older script can load pictures only. Update Code.gs to use the separate scenes folder.':
+   status.textContent=extra&&legacy?'Update Code.gs to use the new Drive folders.':legacy?'This older script can load pictures only. Update Code.gs to use the separate scenes folder.':
     data.configured===false?'Set the '+kind+' folder ID in Code.gs, then update the deployment.':
     files.length?files.length+(files.length===1?' file':' files')+' · Select one to import.':'Connected. Add '+kind+' files in Drive and refresh.'
    get.textContent='Refresh library'
@@ -1522,7 +1594,8 @@ function driveLibrary(scenes=false){
      try{
       let data=await driveJSON(endpoint+'&item='+encodeURIComponent(item.id))
       if(!b.isConnected)return
-      if(scenes){
+      if(extra)await importExtra(kind,[[data,item.name]],b)
+      else if(scenes){
        const obj=data?.format==='celroom-art'?pictureScene(item.name,data.data):data
        await importScenes([obj],b)
       }else{
@@ -1533,7 +1606,7 @@ function driveLibrary(scenes=false){
      finally{items.querySelectorAll('button').forEach(el=>el.disabled=false)}
     }
    }
-  }catch{if(rev===revision)status.textContent='Could not load this library. Check the deployment and folder access, or download the file from Drive and import it here.'}
+  }catch{if(rev===revision)status.textContent=extra?'Check that your /exec address uses the v4 script and the correct folder. You can also import a local file.':'Could not load this library. Check the deployment and folder access, or download the file from Drive and import it here.'}
   finally{if(rev===revision)get.disabled=false}
  }
  if(previousURL)get.click()
@@ -1764,9 +1837,9 @@ function sceneUploader(){
 function downloadScene(){
  let obj
  try{obj=scenePackage(state(scene()))}catch(err){return notify(err.message)}
- const visibleProps=doc.layers.slice().reverse().filter(l=>l.type==='prop'&&visible(l)&&state(l).alpha===100)
+ const visibleProps=doc.layers.slice().reverse().filter(l=>l.type==='prop'&&l.ref!==21&&visible(l)&&state(l).alpha===100)
  const offer=visibleProps.length&&visibleProps.length+(obj.layers?.length||0)<=80
- form('Download scene',field('Scene name','<input id="sceneName" maxlength="100" required value="'+esc(obj.name)+'">')+(offer?'<label class="row"><input type="checkbox" id="withProps">Include visible, solid props at this frame</label>':'')+'<p>Save the backdrop and current motion settings as a reusable .scene.json file. Characters, audio and timeline keys stay in the project.</p><small id="sceneSize"></small>','Download scene',()=>{
+ form('Download scene',field('Scene name','<input id="sceneName" maxlength="100" required value="'+esc(obj.name)+'">')+(offer?'<label class="row"><input type="checkbox" id="withProps">Include opaque studio props as scenery</label>':'')+'<p>Save the backdrop and current motion settings as a reusable .scene.json file. Characters, audio and timeline keys stay in the project.</p><small id="sceneSize"></small>','Download scene',()=>{
   const name=$('sceneName').value.trim()||obj.name
   const layers=[...(obj.layers||[])]
   if($('withProps')?.checked)for(const l of visibleProps){
@@ -1898,6 +1971,894 @@ function sceneTiles(q){
 </script>
 
 <script>
+// objects.js
+'use strict'
+props.push('Car')
+dims.push([482,201])
+let propShelf=[], soundShelf=[]
+const partTypes=['None','Door','Wheels','Spin','Float','Swing']
+const propDefaults=ref=>({type:ref===18?'Door':ref===20?'Wheels':'None',color:ref===18?'#24879c':'#eb613e',left:22,right:78,wheelY:78,radius:18,x:40,y:47,w:20,h:51,speed:100})
+const rigFor=l=>l.rig||propDefaults(l.ref)
+const objectSize=l=>l.ref===21?[l.w,l.h]:dims[l.ref]
+function safeRig(ref,raw={}){
+ const rig=propDefaults(ref)
+ if(!raw||typeof raw!=='object')throw Error('Invalid prop controls.')
+ for(const k of Object.keys(rig)){
+  const value=raw[k]??rig[k]
+  if(typeof rig[k]==='number'&&(!Number.isFinite(value)||value<(k==='speed'?0:['w','h','radius'].includes(k)?1:0)||value>(k==='speed'?300:100)))throw Error('Invalid part position or speed.')
+  rig[k]=value
+ }
+ if(!partTypes.includes(rig.type)||typeof rig.color!=='string'||!/^#[a-f0-9]{6}$/i.test(rig.color))throw Error('Invalid prop style.')
+ if([18,20].includes(ref)&&rig.type!==propDefaults(ref).type)throw Error('Unexpected prop controls.')
+ return rig
+}
+function drawWheel(x,y,r,theta){
+ save(x,y,theta/rad,r/40)
+ dot(0,0,40,'#252337');dot(0,0,35,'#3b3b50');dot(0,0,28,'#202336')
+ for(let i=0;i<16;i++){ctx.rotate(pi/8);line(0,36,1,39,'#535165',2)}
+ dot(0,0,25,'#d7e4ef');dot(0,0,20,'#515973')
+ for(let j=0;j<5;j++){
+  ctx.rotate(pi*2/5);path('M-6 -3L-5 -20L3 -21L6 -3Z','#dae3ef')
+ }
+ dot(0,0,9,'#ffffff');dot(0,0,5,'#8292ad');box(-4,-36,9,5,'#ffc96d',2)
+ restore()
+}
+function drawDoor(x,y,w,h,amount,color){
+ save(x,y,0,w/67,h/115)
+ box(-4,-4,75,119,'#5f3a46',3);box(0,0,67,115,'#312639')
+ path('M0 0H67L53 17H9Z','#221f32')
+ box(1,97,65,18,'#bd8062');box(40,18,18,31,'#ffce73',3)
+ line(49,18,49,49,'#9b6345',2);line(40,32,58,32,'#9b6345',2)
+ const t=clamp(amount,0,100)*pi/200,c=Math.max(.045,Math.cos(t)),b=Math.sin(t)*8
+ // Vertical strips of a hinged leaf. The far edge recedes into the doorway.
+ let end=67*c
+ path('M0 0L'+end+' '+b+'V'+(115-b)+'L0 115Z',color)
+ line(end,b,end,115-b,'#342837',2.4);line(0,0,end,b,'#342837',2);line(0,115,end,115-b,'#342837',2)
+ save(0,b*.5,0,c,1-b/115)
+ box(8,9,49,40,'#ffffff30',4);box(8,66,49,38,'#15274333',4)
+ box(13,14,39,30,'#e3fdff99',2);line(31,13,31,46,color,4);line(12,29,53,29,color,4)
+ dot(56,56,5.5,'#f8c562',1.7);restore();restore()
+}
+function cottage(amount=0,color='#24879c'){
+ dot(0,-3,150,'#33253926',0,8)
+ box(-121,-160,242,158,'#fff0c7',3,5)
+ box(-118,-157,236,18,'#9e605135')
+ box(-120,-16,241,14,'#d99968',2,3)
+ box(62,-229,31,69,'#cb7657',3,5);box(57,-236,41,12,'#ed9e69',3,4)
+ path('M-152 -152L0 -265L152 -152L132 -138L0 -232L-132 -138Z','#e96041',6)
+ path('M-113 -154L0 -235L113 -154Z','#ffe5ae')
+ dot(0,-187,19,'#6193aa',4);line(-17,-187,17,-187,cream,3);line(0,-203,0,-171,cream,3)
+ for(let x of [-77,77]){
+  box(x-25,-109,50,60,'#88c8d2',5,4)
+  box(x-24,-108,48,17,'#fff4cd65',4);line(x,-106,x,-52,white,4);line(x-23,-82,x+23,-82,white,4)
+  box(x-30,-52,60,9,'#b85f46',3,3)
+ }
+ drawDoor(-33,-117,66,114,amount,color)
+ box(-42,-5,84,7,'#c98c6c',2,2)
+}
+function motorCar(theta=0,color='#eb613e'){
+ dot(0,-4,229,'#22173e28',0,12)
+ path('M-228 -96Q-225 -120 -173 -129L-115 -181Q-98 -197 -61 -197H24Q51 -196 73 -178L139 -124L199 -111Q230 -105 233 -76L235 -40L212 -28H-211Q-235 -34 -235 -54Z',color,5)
+ path('M-217 -105Q-195 -119 -167 -120H142L199 -108L212 -100H-216Z','#ffffff30')
+ path('M-157 -128L-109 -174Q-96 -185 -63 -185H-30V-128Z','#92d4df',5)
+ path('M-16 -185H23Q40 -185 60 -170L115 -128H-16Z','#92d4df',5)
+ path('M-145 -133L-100 -174L-83 -178L-120 -133ZM3 -180H27L-8 -141V-168Z','#fff8df93')
+ path('M-24 -121V-51H80Q99 -51 99 -86V-121M-132 -117L-110 -54H-27',null,2)
+ box(-95,-110,27,6,cream,3,2);box(-6,-110,27,6,cream,3,2);box(87,-140,29,17,color,6,3)
+ box(-232,-92,21,25,'#b82647',5,3);box(196,-94,34,19,'#ffe79a',7,3)
+ box(-238,-56,38,15,'#d1dce5',5,3);box(199,-54,39,14,'#d1dce5',5,3)
+ for(let x of [-147,147]){dot(x,-42,48,'#282236');drawWheel(x,-40,40,theta)}
+}
+function drawObject(l,p,t){
+ const rig=rigFor(l),[w,h]=objectSize(l),s=t*rig.speed/100
+ const r=l.ref===20?40:h*rig.radius/100
+ const first=l.k?.[times(l.k)[0]]||p
+ const theta=((p.x-first.x)*(p.mirror?-1:1)/(p.size*.01*r)+(p.wheel||0)*rad)*rig.speed/100
+ if(l.ref===20)return motorCar(theta,rig.color)
+ if(l.ref===18)return cottage(p.door||0,rig.color)
+ save(0,-h/2,rig.type==='Spin'?s*120:rig.type==='Swing'?Math.sin(s*pi)*13:0)
+ ctx.translate(0,h/2+(rig.type==='Float'?Math.sin(s*pi)*h*.09:0))
+ if(l.ref===21){
+  const im=images.get(l.src)
+  if(im)ctx.drawImage(im,-w/2,-h,w,h)
+ }else prop(l.ref)
+ if(rig.type==='Wheels')for(const x of [rig.left,rig.right])drawWheel(w*(x/100-.5),h*(rig.wheelY/100-1),r,theta)
+ if(rig.type==='Door')drawDoor(w*(rig.x/100-.5),h*(rig.y/100-1),w*rig.w/100,h*rig.h/100,p.door||0,rig.color)
+ restore()
+}
+function propPack(l,clip=true){
+ const src=media.get(l.src)
+ const out={format:'celroom-prop',version:1,name:l.name.slice(0,80),base:l.ref===21?'image':props[l.ref],rig:copy(rigFor(l))}
+ if(l.ref===21)out.image=src?.data
+ if(clip){
+  const a=pose(l,l.start)
+  out.keys=[...new Set([l.start,...times(l.k).filter(t=>t>=l.start)])].map(t=>{
+   const p=pose(l,t)
+   return {time:(t-l.start)/doc.fps,dx:p.x-a.x,dy:p.y-a.y,size:p.size,spin:p.spin,alpha:p.alpha,mirror:p.mirror,ease:p.ease,wheel:p.wheel||0,door:p.door||0}
+  })
+ }
+ return out
+}
+function propDefinition(obj){
+ if(obj?.format!=='celroom-prop'||obj.version!==1||typeof obj.name!=='string'||!obj.name.trim()||obj.name.length>80)throw Error('Choose a Celroom prop file or a picture.')
+ const ref=obj.base==='image'?21:props.indexOf(obj.base)
+ if(ref<0)throw Error('Unknown prop design.')
+ const out={name:obj.name.trim(),ref,rig:safeRig(ref,obj.rig),keys:[]}
+ if(obj.keys!=null){
+  if(!Array.isArray(obj.keys)||obj.keys.length>20000)throw Error('Too many prop keyframes.')
+  let prev=-1
+  for(const p of obj.keys){
+   if(!p||!Number.isFinite(p.time)||p.time>7200||p.time<=prev||prev===-1&&p.time!==0)throw Error('Invalid prop timing.')
+   const k={time:p.time,mirror:p.mirror===true}
+   for(const [key,def,min,max] of [['dx',0,-20000,20000],['dy',0,-20000,20000],['size',100,1,800],['spin',0,-10000,10000],['alpha',100,0,100],['ease',0,0,2],['wheel',0,-1e7,1e7],['door',0,0,100]]){
+    let v=p[key]??def
+    if(!Number.isFinite(v)||v<min||v>max)throw Error('Invalid prop keyframe.')
+    k[key]=v
+   }
+   prev=p.time;out.keys.push(k)
+  }
+ }
+ return out
+}
+async function registerObject(obj,id=uid()){
+ let def=propDefinition(obj)
+ let item={id,type:'object',name:def.name,def}
+ if(def.ref===21){
+  const im=new Image()
+  item.data=checkedSceneData(obj.image);im.src=item.data
+  await im.decode()
+  if(!im.width||!im.height||im.width*im.height>25000000)throw Error('Resize the prop to 25 megapixels or less.')
+  images.set(id,im)
+ }
+ media.set(id,item)
+ return id
+}
+function objectFrom(id){
+ const item=media.get(id),def=item.def
+ let l=make('prop',item.name,{ref:def.ref,rig:copy(def.rig),src:id},{size:100,door:0,wheel:0})
+ if(l.ref===21){
+  const im=images.get(id),s=Math.min(480/im.width,345/im.height)
+  l.w=im.width*s;l.h=im.height*s
+ }
+ return l
+}
+function placeObject(id){
+ const l=objectFrom(id),keys=media.get(id).def.keys
+ const n=frame,dx=keys.at(-1)?.dx||0
+ const x=640-clamp(dx/2,-390,390)
+ if(keys.length&&n+Math.round(keys.at(-1).time*doc.fps)>1500000)return notify('This clip is too long.')
+ if(keys.length){
+  const k={}
+  for(const {time,dx,dy,...p} of keys)k[n+Math.round(time*doc.fps)]={...neutral,...p,x:x+dx,y:616+dy}
+  add(l,Math.max(doc.frames,...times(k)));l.k=k;changed()
+ }else add(l)
+}
+function propAction(action){
+ const l=current()
+ if(l?.type!=='prop'||l.locked)return
+ const withSound=$('propCue')?.checked
+ const seconds=clamp(+$('propDuration').value||1,.1,60)
+ const end=frame+Math.max(1,Math.round(seconds*doc.fps)),p=state(),next={...p}
+ if(end>1500000)return notify('This interval is too long.')
+ let drive=action==='left'||action==='right'
+ if(drive){
+  const dist=clamp(+$('propDistance').value||380,1,5000)
+  next.x+=(action==='left'?-1:1)*dist
+  p.mirror=next.mirror=action==='left'
+  p.ease=1
+ }else if(action==='wheels'){next.wheel=(p.wheel||0)+720;p.ease=1}
+ else if(action==='open'||action==='close'){next.door=action==='open'?100:0;p.ease=0}
+ else if(action==='spin'){next.spin+=360;p.ease=1}
+ else if(action==='bounce'){p.ease=0}
+ before()
+ for(const t of times(l.k))if(t>frame&&t<end)delete l.k[t]
+ l.k[frame]=p;l.k[end]=next
+ if(action==='bounce'&&end-frame>1)l.k[Math.floor((frame+end)/2)]={...p,y:p.y-135}
+ if(l.end!=null)l.end=Math.max(l.end,end)
+ doc.frames=Math.max(doc.frames,end)
+ if(withSound){
+  const cue=drive?'Car engine':action==='wheels'?'Tire skid':action==='open'?'Door opening':'Door closing'
+  const src=getSynth(recipes.findIndex(r=>r.title===cue)*10)
+  const audio=make('audio',media.get(src).name,{src,start:frame,target:'',effect:true,volume:52,color:cols[5]})
+  doc.layers.unshift(audio)
+  doc.frames=Math.min(1500000,Math.max(doc.frames,frame+Math.ceil(sounds.get(src).buffer.duration*doc.fps)))
+ }
+ selectedKey=true;changed()
+ notify('Added motion · '+clock(frame)+' – '+clock(end))
+}
+function propControls(l,p){
+ const type=rigFor(l).type,door=type==='Door',car=type==='Wheels'
+ const controls=door?slider('door','Door %',{door:p.door||0},0,100)+pair(btn('motionProp-open',null,'Open door','on','Open door'),btn('motionProp-close',null,'Close door','light','Close door')):
+ car?field('Travel (px)','<input id="propDistance" type="number" min="1" max="5000" value="380">')+pair(btn('motionProp-left',null,'Drive left','on','← Drive'),btn('motionProp-right',null,'Drive right','on','Drive →'))+btn('motionProp-wheels','RotateCw','Spin wheels in place','light','Spin wheels',15):
+ pair(btn('motionProp-spin','RotateCw','Spin once','on','Spin',15),btn('motionProp-bounce',null,'Bounce once','light','Bounce'))
+ return section('Prop motion','Wand2',field('Duration (s)','<input id="propDuration" type="number" min="0.1" step="0.1" max="60" value="'+(door?1:2)+'">')+controls+((door||car)?'<label class="row"><input type="checkbox" id="propCue">Add matching sound</label>':'')+btn('editParts','SlidersHorizontal','Edit moving parts','light','Edit moving parts',15)+btn('saveObject','Download','Download animated prop','light','Download prop',15)+'<small>Actions set keys from here and replace keys within the interval.</small>')
+}
+function editParts(){
+ const l=current()
+ if(l?.type!=='prop'||l.locked)return
+ const rig=copy(rigFor(l)),[w,h]=objectSize(l),fixed=[18,20].includes(l.ref)
+ form('Moving parts','<canvas id="partsPreview" width="800" height="410"></canvas>'+field('Motion','<select id="rigType" '+(fixed?'disabled':'')+'>'+opt(partTypes,partTypes.indexOf(rig.type))+'</select>')+'<div id="partFields"></div><small>The preview demonstrates the motion. After saving, use the prop controls to set timing on your timeline.</small>','Save controls',()=>{
+  before();l.rig=copy(rig)
+  if(l.src&&media.get(l.src)?.type==='object'){
+   const src=media.get(l.src),id=uid()
+   media.set(id,{...src,id,def:{...src.def,rig:copy(rig)}})
+   if(images.has(l.src))images.set(id,images.get(l.src))
+   propShelf=[id,...propShelf.filter(x=>x!==l.src)]
+   l.src=id
+  }
+  dismiss();changed();if(category==='Props')library()
+ },'partDialog')
+ const el=$('partsPreview')
+ const fields=()=>{
+  const detail=rig.type==='Wheels'?[['left','Rear X'],['right','Front X'],['wheelY','Height'],['radius','Radius']]:rig.type==='Door'?[['x','Left'],['y','Top'],['w','Width'],['h','Height']]:[]
+  let rows=fixed?[]:detail
+  if(!['None','Door'].includes(rig.type))rows=[...rows,['speed','Speed']]
+  $('partFields').innerHTML=rows.map(([key,label])=>'<label class="partRange">'+label+'<input type="range" data-part="'+key+'" value="'+rig[key]+'" min="'+(['w','h','radius'].includes(key)?1:0)+'" max="'+(key==='speed'?300:100)+'"><output>'+rig[key]+'%</output></label>').join('')+(fixed||rig.type==='Door'?field(fixed&&l.ref===20?'Paint':'Door color','<input type="color" data-part="color" value="'+rig.color+'">'):'')
+ }
+ fields()
+ $('rigType').onchange=e=>{rig.type=partTypes[+e.target.value];fields()}
+ $('partFields').oninput=e=>{
+  const el=e.target,k=el.dataset.part
+  rig[k]=k==='color'?el.value:+el.value
+  if(el.nextElementSibling)el.nextElementSibling.value=el.value+'%'
+ }
+ const paint=ms=>{
+  if(!el.isConnected)return
+  const t=ms/1000
+  onCanvas(el,()=>{
+   box(0,0,800,410,'#f0eff9')
+   const z=Math.min(665/w,310/h)
+   save(400,205+h*z/2,0,z)
+   drawObject({...l,rig,k:null},{...neutral,door:50-50*Math.cos(pi*t),wheel:t*156},t)
+   restore()
+  })
+  requestAnimationFrame(paint)
+ }
+ requestAnimationFrame(paint)
+}
+function propGallery(q){
+ const imported=propShelf.map(id=>objectFrom(id))
+ const list=[...imported,...[20,18,...props.map((_,i)=>i).filter(i=>![18,20].includes(i))].map(i=>({name:props[i],type:'prop',ref:i}))]
+ const html=list.map((l,i)=>{
+  if(!l.name.toLowerCase().includes(q)||filter==='Imported'&&!l.src||filter==='Animated'&&rigFor(l).type==='None'&&!(media.get(l.src)?.def.keys.length>1))return ''
+  const moving=rigFor(l).type!=='None'||media.get(l.src)?.def.keys.length>1
+  return '<div class="propCard"><button class="tile wide" data-do="'+(l.src?'putProp-'+i:'tile-'+l.ref)+'" title="'+esc('Add '+l.name)+'"><canvas width="260" height="205" data-prop="'+i+'"></canvas><span>'+esc(l.name)+'</span>'+(moving?'<em>'+ico('Play',10)+'</em>':'')+'</button>'+(l.src?btn('forgetProp-'+i,'X','Remove '+l.name+' from Imported','forget','',13):'')+'</div>'
+ }).join('')
+ $('items').innerHTML=html?'<div class="gallery">'+html+'</div>':'<p>No matching props. Try importing a picture or a .prop.json file.</p>'
+ for(let cv of $('items').querySelectorAll('canvas'))thumb(cv,list[+cv.dataset.prop])
+}
+async function readExtra(file,kind){
+ if(kind==='prop'&&/\.json$/i.test(file.name)){
+  if(file.size>16*1024*1024)throw Error('Choose a smaller prop file.')
+  return JSON.parse(await file.text())
+ }
+ if(file.size>(kind==='prop'?8:32)*1024*1024)throw Error('File too large. Use images up to 8 MB or audio up to 32 MB.')
+ const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(Error('File could not be read.'));r.readAsDataURL(file)})
+ return {format:kind==='prop'?'celroom-art':'celroom-sound',data}
+}
+async function importExtra(kind,items,source){
+ const isProp=kind==='prop',ids=[]
+ try{
+  for(let [obj,name] of items){
+   const id=uid()
+   if(isProp){
+    if(obj?.format==='celroom-art')obj={format:'celroom-prop',version:1,name:name.replace(/\.[^.]+$/,'').slice(0,80)||'My prop',base:'image',image:obj.data}
+    await registerObject(obj,id)
+   }else{
+    if(obj?.format!=='celroom-sound'||typeof obj.data!=='string'||!/^data:(audio\/[\w.+-]+|application\/(octet-stream|ogg));base64,/.test(obj.data))throw Error('Try a WAV, MP3, OGG or M4A audio file.')
+    await register({type:'audio',id,name:name.slice(0,90),data:obj.data,effect:true})
+   }
+   ids.push(id)
+   if(!source.isConnected)throw Error('Cancelled.')
+  }
+ }catch(e){for(const id of ids){media.delete(id);sounds.delete(id);images.delete(id)}throw e}
+ if(isProp)propShelf.unshift(...ids);else soundShelf.unshift(...ids)
+ category=isProp?'Props':'Audio';filter='Imported';dismiss();body.classList.remove('noLib');library()
+ if(ids.length===1){
+  if(isProp){placeObject(ids[0]);notify('Prop added. Select Edit moving parts to customize it.')}
+  else putSound(ids[0])
+ }else{queueSave();notify(ids.length+' files saved to Imported.')}
+}
+function importDialog(kind){
+ const obj=kind==='prop',label=obj?'props':'sound effects'
+ dialog('Import '+label,'<div class="form"><label id="dropCast">'+ico('UploadCloud',30)+'<strong>Choose files or drop them here</strong><small>'+(obj?'Prop JSON · PNG · JPG · WebP':'WAV · MP3 · OGG · M4A')+'</small><input id="extraFiles" type="file" multiple accept="'+(obj?'.json,.png,.jpg,.jpeg,.webp':'audio/*,.wav,.mp3,.m4a,.ogg')+'" aria-label="Choose '+label+'"></label><p>'+(obj?'Prop files include moving parts and timing. For a picture, choose Edit moving parts after adding it. Use a transparent PNG for cutouts.':'A single sound starts at the playhead without changing lip sync. Import several to preview them first.')+'</p><div id="fileStatus" role="status" hidden></div>'+btn(obj?'propDrive':'soundDrive','CloudCheck','Google Drive library','light','Google Drive library')+'</div>')
+ const input=$('extraFiles'),drop=$('dropCast'),msg=$('fileStatus')
+ async function take(files){
+  if(!files.length||input.disabled)return
+  input.disabled=true;msg.hidden=false;msg.textContent='Reading files…'
+  try{
+   const items=[]
+   for(const f of files)items.push([await readExtra(f,kind),f.name])
+   if(input.isConnected)await importExtra(kind,items,input)
+  }catch(e){msg.textContent=e instanceof SyntaxError?'Invalid JSON file.':e.message;input.value='';input.disabled=false}
+ }
+ input.onchange=()=>take([...input.files])
+ drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')}
+ drop.ondragleave=()=>drop.classList.remove('over')
+ drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');take([...e.dataTransfer.files])}
+}
+function forgetExtra(prop,index){
+ const shelf=prop?propShelf:soundShelf,id=shelf[index]
+ form('Remove from Imported?','<p>'+esc(media.get(id).name)+' will remain in any timeline that uses it. Files on Drive are unaffected.</p>','Remove from library',()=>{
+  shelf.splice(index,1);dismiss();library();queueSave()
+ })
+}
+
+</script>
+
+<script>
+// foley.js
+'use strict'
+// Original short, non-musical effects. Every recipe has its own envelope and sound source.
+// Each take varies articulation, filtering, transients, resonance and space.
+const soundGroups=[
+ ['Doors','Door opening|squeak|310|1.15;Door closing|slam|128|.62;Latch click|tap|1080|.19;Key turning|ratchet|820|.55;Door knock|knock|335|.5;Garage shutter|motor|57|1.5'],
+ ['Vehicles','Car engine|motor|73|2.2;Engine start|start|52|1.4;Car passing|pass|136|1.7;Tire skid|skid|1630|1.1;Car horn|horn|389|.53;Air brake|air|2350|.68'],
+ ['Street','Bike bell|ring|1460|1.1;Bicycle gears|ratchet|1290|1.5;Train wheels|rail|103|2.4;Truck idle|idle|44|2.6;Siren pass|siren|685|2.7;Scooter rev|motor|168|1.36'],
+ ['Footsteps','Pavement step|step|170|.28;Wooden step|step|280|.32;Gravel crunch|crunch|1340|.39;Grass step|rustle|1170|.34;Boot stomp|step|93|.44;Heel click|step|726|.24'],
+ ['Foley','Clothes rustle|rustle|782|.71;Bag zipper|zip|650|.5;Page turn|paper|1800|.56;Pencil scratch|scratch|2810|.78;Paper tear|tear|2300|.44;Fabric flap|flap|335|.62'],
+ ['Cartoon','Rubber boing|spring|245|.89;Tiny pop|pop|855|.17;Comic slip|rise|296|.64;Falling whistle|fall|1650|1.18;Funny wobble|wobble|384|.85;Squeeze toy|squeak|852|.4'],
+ ['Hits','Heavy thump|slam|65|.68;Punch|punch|136|.26;Comic slap|tap|540|.31;Body drop|knock|93|.75;Wood impact|hit|244|.39;Glass tap|ring|2210|.58'],
+ ['Metal','Anvil strike|clang|427|1.22;Chain rattle|ratchet|680|.85;Coin drop|bounce|1750|.78;Steel scrape|scratch|911|.93;Fence shake|rail|720|.9;Metal lid|clang|840|.67'],
+ ['Air','Fast whoosh|sweep|1690|.39;Wide swoosh|sweep|645|1.2;Flyby|pass|353|.78;Wind gust|wind|371|2.8;Arrow zip|zip|1820|.23;Whip snap|whip|2070|.32'],
+ ['Weather','Soft rain|rain|3260|3.5;Storm roll|rumble|58|3.4;Thunder crack|thunder|61|2.8;Howling wind|wind|630|3.2;Hail on glass|rain|1490|2.4;Distant rumble|rumble|91|3.7'],
+ ['Water','Single drop|drop|1180|.33;Pond plop|drop|350|.5;Water splash|splash|1750|1.1;Bubbles|bubble|920|1.4;Ocean wave|wave|573|3.4;River rush|stream|1620|3.1'],
+ ['Outdoors','Bird chirp|chirp|2180|.64;Cricket trill|trill|4130|1.6;Bee buzz|buzz|181|1.68;Wing flap|flap|740|1.08;Leaf rustle|rustle|2320|1.78;Fire crackle|fire|1150|2.5'],
+ ['Home','Light switch|tap|1610|.15;Clock tick|tick|1120|.25;Camera shutter|shutter|749|.42;Drawer slide|scrape|269|.85;Vacuum hum|idle|142|2.3;Glass clink|clang|1720|.95'],
+ ['Machines','Power on|start|217|1.4;Hydraulic lift|air|1030|1.7;Electric drill|buzz|463|1.38;Robot servo|servo|365|.79;Steam vent|air|3710|1.32;Gear clunk|slam|203|.4'],
+ ['Interface','Button click|tick|1470|.114;Soft confirm|pop|608|.21;Alert pulse|beep|1060|.43;Error buzz|buzz|105|.32;Switch on|rise|490|.18;Switch off|fall|771|.24'],
+ ['Science fiction','Laser pulse|laser|1480|.39;Energy charge|charge|148|1.77;Space warp|warp|369|1.27;Scanner|servo|890|1.1;Force field|pulse|168|1.7;Teleport|warp|1080|.72'],
+ ['Suspense','Deep boom|boom|49|1.98;Heartbeat|heart|72|1.65;Rising tension|charge|78|2.67;Dark drone|hum|63|3.82;Ghostly gust|wind|943|2.38;Floor creak|squeak|163|.83'],
+ ['Transitions','Zoom in|suck|945|.64;Zoom out|release|805|.79;Flash|flash|2320|.35;Scene cut|punch|229|.17;Reverse impact|reverse|163|1.14;Low sweep|sweep|196|1.07']
+]
+const recipes=soundGroups.flatMap(([group,str])=>str.split(';').map(row=>{
+ const [title,mode,hz,duration]=row.split('|')
+ return {title,mode,hz:+hz,duration:+duration,group}
+}))
+// Take, pitch, time, brightness, reflection, transient contour
+const takes=[['Original',1,1,1,.03,1],['Light',1.27,.76,1.4,.015,.64],['Heavy',.72,1.19,.76,.09,1.43],['Close',1.06,.93,1.3,0,1.64],['Distant',.91,1.15,.39,.35,.73],['Quick',1.16,.54,1.5,.04,1.2],['Slow',.84,1.63,.83,.16,.8],['Hollow',.79,1.04,.61,.39,1],['Bright',1.42,1.09,1.82,.06,1.1],['Echo',.99,1.12,.91,.47,1]]
+const fxRate=24000,bankCount=recipes.length*takes.length
+function synth(index){
+ const {hz,duration,mode}=recipes[Math.floor(index/10)],v=index%10
+ const [,pitch,len,bright,echo,attack]=takes[v]
+ const base=hz*pitch,d=duration*len,tail=v===9?.58:v===4||v===7?.24:.045
+ const out=new Float32Array(Math.ceil((d+tail)*fxRate))
+ let seed=617113+index*238651
+ const random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
+ const sine=Math.sin,tau=2*pi
+ const delayed=Math.round(fxRate*(v===9?.147:v===7?.029:v===4?.061:.012))
+ function layer(start,span,amp,kind,hz,finish=hz,shape='decay',rate=0,depth=0){
+  const offset=Math.floor(start*d*fxRate),n=Math.max(4,Math.floor(d*span*fxRate))
+  let ph=0,lp=0,slow=0,walk=0
+  for(let j=0;j<n&&offset+j<out.length;j++){
+   const u=j/n,t=j/fxRate,raw=random()*2-1
+   walk=walk*.984+raw*.016
+   const mod=rate?sine(tau*rate*t):0
+   const f=clamp(hz*Math.pow(finish/hz,u)*(1+mod*depth+walk*.07),20,9600)
+   ph+=f*tau/fxRate
+   const k=Math.min(.965,1-Math.exp(-tau*f*bright/fxRate))
+   lp+=k*(raw-lp);slow+=k*.21*(lp-slow)
+   const noise=(lp-slow)/Math.sqrt(k)
+   let x=0
+   switch(kind){
+    case 'air':x=noise*1.65;break
+    case 'dust':x=noise*(.18+Math.abs(walk)*9);break
+    case 'buzz':x=Math.tanh(2.6*sine(ph))*.57+.2*sine(2.03*ph)+.12*noise;break
+    case 'metal':x=.5*sine(ph)+.23*sine(ph*1.49)+.21*sine(ph*2.73)+.1*sine(ph*4.16);break
+    case 'wood':x=.65*sine(ph)+.17*sine(ph*2.6)+.28*noise;break
+    case 'motor':x=(.43*sine(ph)+.33*sine(ph*2.01)+.19*sine(ph*3.04)+.3*noise)*(.67+.33*Math.sin(ph*.5));break
+    default:x=sine(ph)
+   }
+   let env=Math.exp(-5*u)
+   if(shape==='peak')env=sine(pi*u)**2
+   if(shape==='hold')env=Math.min(1,u*21,(1-u)*9)
+   if(shape==='rise')env=u**1.7
+   if(shape==='fall')env=(1-u)**1.6
+   if(shape==='pulses')env=(.12+.88*(.5+.5*mod)**3)*Math.min(1,u*12,(1-u)*10)
+   if(shape==='in')env=Math.exp(-7*(1-u))
+   out[j+offset]+=amp*x*env*Math.min(1,j/13,(n-j)/37)
+  }
+ }
+ function hit(at,span,gain,f=base,kind='wood'){
+  layer(at,span,gain,kind,f,f*.78)
+  layer(at,span*.24,gain*.82*attack,'air',f*5,f*1.4)
+ }
+ function scatter(n,span,f=base,kind='air',strength=.5){
+  for(let i=0;i<n;i++){
+   const t=random()*.956,k=f*(.46+random()*1.68)
+   layer(t,span*(.4+random()),strength*(.16+random()*.8),kind,k,k*(kind==='tone'?1.8:.74))
+  }
+ }
+ function streak(n,g=.45,kind='wood'){
+  for(let i=0;i<n;i++)hit(i/n+.02*random()/n,1.42/n,g*(.43+random()*.55),base*(.72+random()*.6),kind)
+ }
+ const L=(gain,kind,from,to=from,shape='hold',rate=0,depth=0)=>layer(0,1,gain,kind,base*from,base*to,shape,rate,depth)
+ switch(mode){
+  case 'slam':case 'punch':case 'boom':
+   hit(.02,.97,1);layer(.04,.92,1,'tone',base*1.52,base*.38);layer(0,.56,.88,'air',2900,132)
+   if(mode==='slam')hit(.17,.48,.53,base*3.8)
+   if(mode==='boom')layer(.02,.98,.9,'dust',147,50,'fall');break
+  case 'step':case 'knock':case 'heart':
+   hit(0,.47,1);hit(mode==='heart'?.19:.28,.66,.7,base*.72)
+   if(mode==='heart'){hit(.54,.31,.84);hit(.71,.28,.56,base*.73)}
+   else if(mode==='step')layer(.1,.74,.62,'dust',1580,520,'peak')
+   break
+  case 'tap':case 'tick':case 'shutter':case 'hit':
+   hit(0,.76,1);hit(mode==='tick'?.12:.29,.6,.5,base*1.4)
+   if(mode==='shutter'){layer(.12,.6,.7,'dust',1320,294,'peak');hit(.65,.35,.84,base*.69)}break
+  case 'clang':case 'ring':case 'bounce':
+   hit(0,1,1,base,'metal');layer(0,.95,.32,'tone',base*1.008)
+   if(mode==='bounce')for(let [p,g] of [[.34,.7],[.59,.47],[.77,.3],[.89,.15]])hit(p,1-p,g,base*1.08,'metal')
+   break
+  case 'ratchet':case 'rail':
+   streak(mode==='rail'?10:18,.86,'metal');L(.3,'dust',.77,1.34,'peak');break
+  case 'pop':case 'drop':case 'laser':
+   layer(0,.86,1,'tone',base*(mode==='pop'?1.75:.72),base*(mode==='drop'?4:mode==='laser'?.055:.42))
+   layer(0,.37,.4,'air',base*3,base);if(mode==='laser')L(.5,'buzz',1.8,.09,'fall');break
+  case 'motor':case 'idle':case 'start':case 'pass':
+   if(mode==='start'){hit(0,.29,.7);hit(.12,.24,.5)}
+   L(.96,'motor',mode==='start'?.43:mode==='pass'?1.43:.88,mode==='motor'?2.43:mode==='idle'?.96:mode==='pass'?.75:1.48,mode==='pass'?'peak':'hold',5,.036)
+   L(.42,'dust',5,2,'peak',2,.25);break
+  case 'spring':case 'wobble':
+   L(1,'tone',1.4,.69,'fall',mode==='spring'?8:4,.36);hit(0,.24,.4);break
+  case 'chirp':case 'trill':
+   if(mode==='chirp'){layer(.04,.47,.9,'tone',base*.68,base*1.23,'peak',27,.038);layer(.54,.37,.8,'tone',base,base*.7,'peak',31,.05)}
+   else L(.7,'tone',1,.99,'pulses',23,.035);break
+  case 'horn':case 'beep':case 'siren':
+   L(.8,mode==='beep'?'tone':'buzz',1,1,mode==='beep'?'pulses':'hold',mode==='siren'?1.5:5,mode==='siren'?.28:.006)
+   if(mode==='horn')L(.5,'buzz',1.21,1.2);break
+  case 'squeak':case 'skid':case 'scratch':case 'scrape':
+   L(.6,'dust',1.75,2.7,'peak');L(.6,'buzz',.69,1.25,'pulses',mode==='scratch'?11:4,.16)
+   if(mode==='squeak'){hit(0,.23,.45);hit(.84,.16,.37,base*.51)}break
+  case 'rustle':case 'paper':case 'flap':case 'tear':case 'crunch':
+   scatter(mode==='tear'?54:27,.14,base,'dust')
+   L(.71,'dust',2.8,.62,mode==='flap'?'pulses':'peak',mode==='flap'?5:11,.32)
+   if(mode==='crunch')hit(.1,.88,.66,145)
+   if(mode==='paper')hit(.74,.25,.6,base*.54);break
+  case 'wave':case 'stream':case 'splash':case 'rain':case 'bubble':case 'fire':
+   scatter(mode==='bubble'?16:mode==='rain'?330:75,mode==='fire'?.021:.069,base,mode==='bubble'?'tone':mode==='rain'?'wood':'air',.6)
+   if(mode!=='bubble')L(.72,'air',.45,1.3,mode==='splash'?'fall':mode==='wave'?'peak':'hold',.9,.32)
+   if(mode==='splash')hit(0,.31,.8,221);break
+  case 'rumble':case 'thunder':case 'wind':case 'air':
+   L(1,'dust',.84,1.31,mode==='air'?'fall':'peak',1,.47)
+   L(.4,'air',2.71,1.9,'peak')
+   if(mode==='wind')L(.16,'tone',.81,.98,'peak',2,.07)
+   if(mode==='thunder'){hit(.01,.78,1.6);layer(0,.69,1.2,'air',2300,76)}
+   break
+  case 'reverse':case 'suck':case 'release':case 'sweep':case 'whip':case 'zip':case 'flash':
+   L(1,'air',mode==='release'?3:.23,mode==='release'?.17:3,mode==='reverse'?'in':mode==='suck'?'rise':mode==='flash'?'fall':'peak')
+   L(.45,'dust',3,.19,'peak')
+   if(mode==='whip')hit(.58,.42,1)
+   if(mode==='zip')L(.31,'tone',1.5,.6,'peak')
+   if(mode==='reverse')hit(.94,.06,.78);break
+  case 'rise':case 'fall':case 'servo':case 'charge':case 'warp':
+   L(.9,mode==='servo'?'buzz':'tone',mode==='rise'?.63:1.35,mode==='fall'?.26:mode==='servo'?.51:3.68,mode==='charge'?'rise':'peak',mode==='warp'?7:15,mode==='warp'?.23:.022)
+   L(.47,'air',.21,4.36,'peak');break
+  case 'pulse':case 'buzz':case 'hum':
+   L(.76,'buzz',.99,1.04,mode==='pulse'?'pulses':'hold',mode==='pulse'?4:11,.035)
+   L(.46,'tone',1.035,1.066,'peak');break
+  default:throw Error('Missing sound generator.')
+ }
+ let peak=.005
+ for(let i=0;i<out.length;i++){
+  if(i>=delayed)out[i]+=echo*out[i-delayed]
+  out[i]*=Math.min(1,(out.length-i)/170)
+  peak=Math.max(peak,Math.abs(out[i]))
+ }
+ for(let i=0;i<out.length;i++)out[i]=out[i]*.77/peak
+ return out
+}
+function audioWav(samples,rate=fxRate){
+ const bytes=new Uint8Array(44+samples.length*2),v=new DataView(bytes.buffer)
+ const tag=(n,str)=>bytes.set(new TextEncoder().encode(str),n)
+ tag(0,'RIFF');v.setUint32(4,bytes.length-8,true);tag(8,'WAVEfmt ');v.setUint32(16,16,true)
+ v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true)
+ v.setUint16(32,2,true);v.setUint16(34,16,true);tag(36,'data');v.setUint32(40,bytes.length-44,true)
+ for(let i=0;i<samples.length;i++)v.setInt16(44+i*2,Math.round(clamp(samples[i],-1,1)*32767),true)
+ return bytes
+}
+let audition,fxTake=0
+function stopAudition(){
+ if(audition){try{audition.stop()}catch{}audition=null}
+ document.querySelectorAll?.('.listening').forEach(el=>{el.classList.remove('listening');el.innerHTML=el.dataset.previous||ico('Play',14)})
+}
+function auditionBuffer(buffer,button){
+ const playingIt=button.classList.contains('listening')
+ pause();stopAudition()
+ if(playingIt)return
+ const a=sound();a.resume()
+ const node=audition=a.createBufferSource(),level=a.createGain()
+ level.gain.value=.53;node.buffer=buffer;node.connect(level).connect(a.destination)
+ button.dataset.previous=button.innerHTML;button.classList.add('listening');button.innerHTML=ico('Pause',14)+(button.dataset.do==='listenTrack'?'<span>Stop preview</span>':'')
+ node.onended=()=>{if(audition===node)stopAudition()}
+ node.start()
+}
+function synthBuffer(index){
+ const pcm=synth(index),buffer=sound().createBuffer(1,pcm.length,fxRate)
+ buffer.getChannelData(0).set(pcm)
+ return buffer
+}
+function getSynth(index){
+ const id='sfx-'+index
+ if(!sounds.has(id)){
+  const buffer=synthBuffer(index),wav=audioWav(buffer.getChannelData(0))
+  let chunk=''
+  for(let n=0;n<wav.length;n+=16384)chunk+=String.fromCharCode(...wav.subarray(n,n+16384))
+  const name=recipes[Math.floor(index/10)].title+' · '+takes[index%10][0]
+  media.set(id,{id,name,type:'audio',effect:true,generated:true,data:'data:audio/wav;base64,'+btoa(chunk)})
+  sounds.set(id,analyze(buffer))
+ }
+ return id
+}
+function addSynth(index){putSound(getSynth(index))}
+function putSound(id){
+ stopAudition()
+ const stop=frame+Math.ceil(sounds.get(id).buffer.duration*doc.fps)
+ if(stop>1500000)return notify('Sound would exceed the maximum duration.')
+ add(make('audio',media.get(id).name,{src:id,target:'',effect:true,volume:75}),Math.max(doc.frames,stop))
+ notify('Added sound at '+clock(frame))
+}
+function soundLibrary(header){
+ $('library').innerHTML=header+'<div class="chips audioFilters">'+['SFX','Imported','Voice'].map(k=>btn('filter-'+k,null,k,k===filter||filter==='All'&&k==='SFX'?'on':'',k)).join('')+'</div><div id="sndTools"></div><div id="items" class="scroller"></div><div class="artist sceneActions">'+btn('soundImport','Upload','Import sound effect','primary','Import SFX',14)+btn('soundDrive','CloudCheck','Google Drive sounds','light','Drive',14)+'</div>'
+ if(filter==='Voice'){
+  $('items').innerHTML='<div class="voiceBox">'+btn('audio','AudioLines','Import voice','primary wide','Import voice')+btn('testVoice','Play','Try sample voice','light wide','Try sample voice')+'<p>Select a character before importing dialogue to link lip sync. Set the mouth to Auto.</p></div>'
+  return
+ }
+ const custom=filter==='Imported'
+ $('sndTools').innerHTML='<label class="search">'+ico('Search',16)+'<input id="findSound" placeholder="Search sounds" aria-label="Search sounds"></label>'+(custom?'':'<div class="sndSelectors"><select aria-label="Sound category" id="sndGroup"><option value="">All categories</option>'+soundGroups.map(([k])=>'<option>'+k+'</option>').join('')+'</select><select id="sndTake" aria-label="Sound variation">'+opt(takes.map(a=>a[0]),fxTake)+'</select><small id="sndCount"></small></div>')
+ function list(){
+  const q=$('findSound').value.toLowerCase().trim(),group=$('sndGroup')?.value
+  const items=custom?soundShelf.map(id=>({title:media.get(id).name,duration:sounds.get(id).buffer.duration,group:'Imported'})):recipes
+  let count=0
+  const html=items.map(({title,duration,group:g},i)=>{
+   if(group&&group!==g||!(title+' '+g).toLowerCase().includes(q))return ''
+   const length=custom?duration:duration*takes[fxTake][2]+(fxTake===9?.58:fxTake===4||fxTake===7?.24:.045)
+   count++
+   return '<div class="soundRow" data-issue="'+i+'"><button class="listen" title="'+esc('Preview '+title)+'">'+ico('Play',14)+'</button><div class="cut" title="'+esc(title)+'">'+esc(title)+'<small class="cut">'+g+' · '+round(length)+'s</small></div><button class="put" title="'+esc('Add '+title+' at playhead')+'">'+ico('Plus',15)+'</button>'+(custom?btn('forgetSound-'+i,'X','Remove '+title+' from Imported','','',13):'')+'</div>'
+  }).join('')
+  $('items').innerHTML=html||'<p>'+(custom&&!q?'Import a sound to keep it here.':'No matching sounds.')+'</p>'
+  if(!custom)$('sndCount').textContent=count*10+' sounds · '+count+(count===1?' design':' designs')+' × 10 takes'
+  for(const row of $('items').querySelectorAll('.soundRow')){
+   const i=+row.dataset.issue,n=i*10+fxTake
+   row.querySelector('.listen').onclick=e=>auditionBuffer(custom?sounds.get(soundShelf[i]).buffer:synthBuffer(n),e.currentTarget)
+   row.querySelector('.put').onclick=()=>{pause();custom?putSound(soundShelf[i]):addSynth(n)}
+  }
+ }
+ $('findSound').oninput=list
+ if(!custom){
+  $('sndGroup').onchange=list
+  $('sndTake').onchange=e=>{stopAudition();fxTake=+e.target.value;list()}
+ }
+ list()
+}
+
+</script>
+
+<script>
+// effects.js
+'use strict'
+// All effects are deterministic canvas operations usable in video export and print frames.
+const anchorNames=['Center','Top','Top right','Right','Bottom right','Bottom','Bottom left','Left','Top left']
+const anchorPoints=[[.5,.5],[.5,0],[1,0],[1,.5],[1,1],[.5,1],[0,1],[0,.5],[0,0]]
+const directions=['Right','Down','Left','Up','Down right','Down left','Up left','Up right']
+const fxGroups=[
+ ['Camera',[...anchorNames.map(s=>'Zoom in · '+s),...anchorNames.map(s=>'Zoom out · '+s),'Zoom pulse','Punch zoom']],
+ ['Blend',['Dissolve','Dip to black','Dip to white','Flash','Ink blue','Rose glow','Warm flare','Cool flash','Film flicker','Double exposure']],
+ ['Wipe',[...directions.map(s=>'Wipe '+s),'Twin opening','Twin closing']],
+ ['Push',[...directions.map(s=>'Push '+s),'Horizontal split','Vertical split']],
+ ['Slide',[...directions.map(s=>'Slide '+s),'Slide apart','Lift apart']],
+ ['Iris',['Circle','Diamond','Square','Oval','Hexagon','Five-point star','Heart','Triangle','Sunburst','Octagon']],
+ ['Clock',['Clockwise','Counterclockwise','Double sweep','Three fans','Four fans','Six fans','Eight fans','Ten fans','Twelve fans','Pinwheel']],
+ ['Blinds',['Venetian','Vertical slats','Wide strips','Horizontal slats','Vertical accordion','Horizontal accordion','Vertical curtains','Horizontal curtains','Rising comb','Side comb']],
+ ['Mosaic',['Checkerboard','Pixel scatter','Across tiles','Down tiles','Diagonal cascade','Center bloom','Corner bloom','Ripple tiles','Diamond tiles','Polka dots']],
+ ['Shape',['Sine wave','Zigzag','Brush edge','Soft arch','Pointed edge','Double wave','Sawtooth','Liquid drops','Stepped edge','Spiral wave']],
+ ['Lens',['Zoom dissolve','Pull back','Spin in','Spin out','Swing left','Swing right','Fold vertical','Fold horizontal','Bounce in','Elastic reveal']],
+ ['Strips',['Stagger left','Stagger up','Random bars','Random columns','Center rush','Side rush','Top shutter','Bottom shutter','Cross weave','Flip strips']]
+]
+const effectList=fxGroups.flatMap(([group,names])=>names.map((name,k)=>({name,k,group})))
+const asFx=e=>effectList[e.kind]
+function validateEffect(e){
+ if(!e||!Number.isSafeInteger(e.kind)||!asFx(e)||!Number.isSafeInteger(e.a)||!Number.isSafeInteger(e.b)||e.a<0||e.a>=e.b||e.b>1500000||!Number.isFinite(e.level)||e.level<101||e.level>400||![0,1,2,3].includes(e.easing))throw Error('Invalid transition settings.')
+}
+function checkEffects(d){
+ if(!d.effects)return
+ if(!Array.isArray(d.effects))throw Error('Invalid effects track.')
+ let end=0
+ for(const e of d.effects){validateEffect(e);if(e.a<end)throw Error('Overlapping timeline effects.');end=e.b}
+}
+function effectAt(t){
+ const e=doc.effects?.findLast(e=>e.a<=t)
+ return e&&(t<=e.b||e.hold&&asFx(e).group==='Camera')?e:null
+}
+function effectRatio(e,t){
+ const u=clamp((t-e.a)/(e.b-e.a),0,1)
+ return [u*u*(3-2*u),u,u*u,1-(1-u)**2][e.easing]
+}
+function cameraAt(f,e=effectAt(f)){
+ if(!e||asFx(e).group!=='Camera')return {z:1,x:0,y:0}
+ const i=asFx(e).k,t=effectRatio(e,f),[x,y]=anchorPoints[i%9]
+ const ratio=i===18?Math.sin(pi*t):i===19?Math.sin(pi*t)**6:i>=9?1-t:t
+ const z=1+(e.level/100-1)*ratio
+ return {z,x:(1-z)*x*1280,y:(1-z)*y*720}
+}
+function transition(c,A,B,e,u){
+ const {group,k}=asFx(e),w=c.canvas.width,h=c.canvas.height
+ const draw=(canvas,x=0,y=0,alpha=1,scale=1,angle=0,sy=scale)=>{
+  c.save();c.globalAlpha=clamp(alpha,0,1);c.translate(x+w/2,y+h/2);c.rotate(angle);c.scale(scale,sy);c.drawImage(canvas,-w/2,-h/2,w,h);c.restore()
+ }
+ if(u<=0){draw(A);return}
+ if(u>=1){draw(B);return}
+ const pulse=Math.sin(u*pi),v=1-u,tau=pi*2,xx=w/2,yy=h/2,R=Math.hypot(xx,yy)
+ const vector=[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[-1,-1],[1,-1]]
+ const [dx,dy]=vector[k%8]
+ const clip=(build,paint=()=>draw(B))=>{
+  c.save();c.beginPath();build();c.clip();paint();c.restore()
+ }
+ const polygon=points=>{points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath()}
+ const shade=(color,alpha)=>{c.save();c.fillStyle=color;c.globalAlpha=clamp(alpha,0,1);c.fillRect(0,0,w,h);c.restore()}
+ draw(A)
+ if(group==='Blend'){
+  if(k===9){draw(B,-v*w*.12,0,u);draw(B,w*.12*v,0,u*pulse*.57);return}
+  draw(B,0,0,u)
+  if(k)shade(['','#10101a','#fff','#fffceb','#243866','#fa758e','#ffbd66','#80ecff','#fff'][k],
+   k===8?pulse*(.32+.3*Math.cos(tau*5*u)):k===3?pulse**12:k<3?1-Math.abs(2*u-1):pulse**(k-2)*.86)
+  return
+ }
+ if(group==='Wipe'){
+  if(k>=8){
+   clip(()=>{if(k===8)c.rect(xx*v,0,w*u,h);else{c.rect(0,0,xx*u,h);c.rect(w-xx*u,0,xx*u,h)}})
+  }else{
+   const angle=Math.atan2(dy,dx),co=Math.cos(angle),si=Math.sin(angle),range=Math.abs(co)*xx+Math.abs(si)*yy
+   const p=(x,y)=>[xx+x*co-y*si,yy+x*si+y*co],edge=(2*u-1)*range
+   clip(()=>polygon([p(-2*R,-2*R),p(edge,-2*R),p(edge,2*R),p(-2*R,2*R)]))
+  }
+  return
+ }
+ if(group==='Push'||group==='Slide'){
+  if(k<8){
+   if(group==='Push'){
+    if(dx*dy){draw(B);draw(A,dx*w*u,dy*h*u)}else draw(A,dx*w*u,dy*h*u)
+   }
+   draw(B,-dx*w*v,-dy*h*v)
+  }else{
+   const horizontal=k===8
+   draw(B)
+   for(let side of [-1,1]){
+    const x=horizontal?xx*(1+side)/2:0,y=horizontal?0:yy*(1+side)/2
+    const tx=horizontal?side*xx*u:0,ty=horizontal?0:side*yy*u
+    clip(()=>c.rect(x+tx,y+ty,horizontal?xx:w,horizontal?h:yy),()=>draw(A,tx,ty))
+   }
+   if(group==='Push')draw(B,0,0,1,horizontal?u:1,0,horizontal?1:u)
+  }
+  return
+ }
+ if(group==='Iris'){
+  clip(()=>{
+   if(k===0||k===3)c.ellipse(xx,yy,k===3?w*u*.708:R*u,k===3?h*u*.708:R*u,0,0,tau)
+   else if(k===2)c.rect(xx*v,yy*v,w*u,h*u)
+   else if(k===6){
+    const sx=w*u*.88,sy=h*u*1.02
+    c.moveTo(xx,yy+sy)
+    c.bezierCurveTo(xx-sx*2.3,yy-sy*.5,xx-sx*.6,yy-sy*1.44,xx,yy-sy*.57)
+    c.bezierCurveTo(xx+sx*.6,yy-sy*1.44,xx+sx*2.3,yy-sy*.5,xx,yy+sy)
+    c.closePath()
+   }else{
+    const n=[0,4,0,0,6,10,0,3,26,8][k],star=k===5||k===8
+    polygon(Array.from({length:n},(_,j)=>{
+     const angle=j*tau/n-pi/2,r=u*(star?(j%2?.5:1)*2:1/Math.cos(pi/n))
+     return [xx+R*r*Math.cos(angle),yy+R*r*Math.sin(angle)]
+    }))
+   }
+  })
+ }else if(group==='Clock'){
+  const n=[1,1,2,3,4,6,8,10,12,5][k]
+  clip(()=>{for(let j=0;j<n;j++){
+   const a=tau*j/n-pi/2+(k===9?u*pi:0)
+   c.moveTo(xx,yy);c.arc(xx,yy,R+1,a,a+(k===1?-1:1)*tau*u/n,k===1);c.closePath()
+  }})
+ }else if(group==='Blinds'){
+  const horizontal=[0,3,5,7,9].includes(k),n=[10,12,4,5,9,7,6,6,18,18][k]
+  clip(()=>{for(let j=0;j<n;j++){
+   const a=j+(k>=6?.5*v:k>=4&&j%2?v:0)
+   if(k===8)c.rect(w*j/n,j%2?h*v:0,w/n+1,h*u)
+   else if(k===9)c.rect(j%2?w*v:0,h*j/n,w*u,h/n+1)
+   else if(horizontal)c.rect(0,h*a/n,w,h*u/n+.5)
+   else c.rect(w*a/n,0,w*u/n+.5,h)
+  }})
+ }else if(group==='Mosaic'){
+  const X=16,Y=9,bw=w/X,bh=h/Y
+  clip(()=>{for(let y=0;y<Y;y++)for(let x=0;x<X;x++){
+   const r=Math.hypot(x-7.5,y-4)/8.5
+   const delay=[(x+y)%2,(x*179+y*71+x*y*3)%127/127,x/15,y/8,(x+y)/23,r,1-r,.5+.5*Math.sin(r*10),0,0][k]
+   const t=k>=8?u:clamp(u*2.6-1.6*delay,0,1)
+   if(!t)continue
+   const cx=(x+.5)*bw,cy=(y+.5)*bh
+   if(k===9){c.moveTo(cx+bw*.72*t,cy);c.arc(cx,cy,bw*.72*t,0,tau)}
+   else if(k===8)polygon([[cx,cy-bh*t],[cx+bw*t,cy],[cx,cy+bh*t],[cx-bw*t,cy]])
+   else c.rect(cx-bw*t/2,cy-bh*t/2,bw*t+1,bh*t+1)
+  }})
+ }else if(group==='Shape'){
+  clip(()=>{
+   c.moveTo(0,0)
+   for(let j=0;j<=180;j++){
+    const q=j/180,a=q*tau,edge=[Math.sin(a*2+tau*u),Math.abs(q*12%2-1)*2-1,Math.sin(j*85.4),1-8*(q-.5)**2,1-4*Math.abs(q-.5),Math.sin(5*a-8*u),q*8%1*2-1,Math.abs(Math.cos(3*a+u)),Math.floor(q*7)/3-1,Math.cos(q*q*32+u*17)][k]
+    c.lineTo(w*(u+edge*pulse*.13),q*h)
+   }
+   c.lineTo(0,h);c.closePath()
+  })
+ }else if(group==='Lens'){
+  if(k===0){draw(A,0,0,1,1+.62*u);draw(B,0,0,u,1+.45*v)}
+  if(k===1){draw(B);draw(A,0,0,v,1-.63*u)}
+  if(k===2)draw(B,0,0,1,u,-tau*v)
+  if(k===3){draw(B);draw(A,0,0,1,v,tau*u)}
+  if(k===4||k===5)draw(B,(k===4?-1:1)*w*v,h*v*.38,1,1,(k===4?-1:1)*v*pi/3)
+  if(k===6||k===7)draw(B,0,0,1,k===6?u:1,0,k===7?u:1)
+  if(k===8)draw(B,0,-h*v*Math.abs(Math.cos(3*pi*u)),1)
+  if(k===9)draw(B,0,0,1,1-v*Math.cos(4*pi*u))
+ }else if(group==='Strips'){
+  const across=k%2===0,n=14
+  clip(()=>{for(let j=0;j<n;j++){
+   const stage=j/(n-1),lag=[stage,stage,j*11%13/13,j*11%13/13,Math.abs(stage*2-1),1-Math.abs(stage*2-1),1-stage,1-stage,Math.abs(stage*2-1),stage][k]
+   const t=clamp(u*2.45-1.45*lag,0,1)
+   if(t<=0)continue
+   const offset=k===9?(1-t)/2:(k===0||k===1||k===7||k===8&&j%2)?1-t:0
+   if(across)c.rect(w*offset,j*h/n,w*t,h/n+1)
+   else c.rect(j*w/n,h*offset,w/n+1,h*t)
+  }})
+ }
+}
+function render(cv,f=frame,explicit){
+ const e=explicit===undefined?effectAt(f):explicit
+ if(!e)return renderBase(cv,f)
+ if(asFx(e).group==='Camera')return renderBase(cv,f,cameraAt(f,e))
+ const u=effectRatio(e,f)
+ if(u===0||u===1)return renderBase(cv,f)
+ let pair=fxFrames
+ if(!pair||pair.w!==cv.width||pair.h!==cv.height){
+  pair=fxFrames={w:cv.width,h:cv.height,A:picture(cv.width,cv.height),B:picture(cv.width,cv.height)}
+ }
+ // Redraw both endpoints while the user is editing poses.
+ if(!playing&&!rendering||pair.e!==e||pair.rev!==saveRev||pair.doc!==doc){
+  renderBase(pair.A,e.a);renderBase(pair.B,e.b);Object.assign(pair,{e,rev:saveRev,doc})
+ }
+ onCanvas(cv,()=>transition(ctx,pair.A,pair.B,e,u))
+}
+let fxFrames
+let fxSample
+function effectGallery(header){
+ $('library').innerHTML=header+'<label class="search">'+ico('Search',16)+'<input id="fxQuery" placeholder="Search effects" aria-label="Search effects"></label><div class="fxSelect"><select id="fxGroup" aria-label="Effect category"><option value="">All '+effectList.length+' effects</option>'+fxGroups.map(([k,n])=>'<option value="'+k+'">'+k+' · '+n.length+'</option>').join('')+'</select><small id="fxHint">Choose an effect to set its frame range.</small></div><div id="items" class="scroller"></div><div class="artist">'+btn('openFX','Wand2','Set effect at playhead','primary','Add effect',16)+'</div>'
+ if(!fxSample){
+  fxSample=[10,2].map(i=>{
+   const cv=picture(224,126)
+   onCanvas(cv,()=>{ctx.scale(.175,.175);background(i)})
+   return cv
+  })
+ }
+ const list=()=>{
+  const q=$('fxQuery').value.toLowerCase(),g=$('fxGroup').value
+  const html=effectList.map(({group,name},i)=>{
+   if(g&&g!==group||!(name+' '+group).toLowerCase().includes(q))return ''
+   return '<button class="tile" data-do="fxPick-'+i+'" title="'+esc('Preview '+name)+'"><canvas width="224" height="126" data-fx="'+i+'"></canvas><span>'+esc(name)+'</span></button>'
+  }).join('')
+  $('items').innerHTML=html?'<div class="gallery fxTiles">'+html+'</div>':'<p>No matching effects.</p>'
+  for(const cv of $('items').querySelectorAll('canvas')){
+   const kind=+cv.dataset.fx,info=effectList[kind],e={a:0,b:100,kind,easing:1,level:200}
+   function paint(u){
+    const c=cv.getContext('2d')
+    if(info.group==='Camera'){
+     const cam=cameraAt(100*u,e)
+     c.drawImage(fxSample[0],cam.x*.175,cam.y*.175,224*cam.z,126*cam.z)
+     if(u===.38){
+      c.save();c.setLineDash([7,4]);c.strokeStyle='#fff';c.lineWidth=3
+      const [x,y]=anchorPoints[info.k%9];c.strokeRect(3+110*x,3+60*y,108,60);c.restore()
+     }
+    }else transition(c,...fxSample,e,u)
+   }
+   paint(.38)
+   let anim
+   cv.onmouseenter=()=>{
+    const start=performance.now()
+    function animate(t){if(!cv.isConnected)return;paint(((t-start)/1350)%1);anim=requestAnimationFrame(animate)}
+    anim=requestAnimationFrame(animate)
+   }
+   cv.onmouseleave=()=>{cancelAnimationFrame(anim);paint(.38)}
+  }
+ }
+ $('fxGroup').onchange=list;$('fxQuery').oninput=list;list()
+}
+function editEffect(kind=0,index=-1){
+ const old=doc.effects?.[index]
+ const a=old?.a??Math.min(frame,doc.frames-1),b=old?.b??Math.min(a+doc.fps,doc.frames)
+ const e=old?copy(old):{kind,a,b,level:155,easing:0,hold:kind<9}
+ const next=t=>times(current()?.k||{}).find(n=>n>t&&n<=doc.frames)
+ const cuts=times(scene().k).filter(n=>n>0&&n<=doc.frames)
+ let select='',i=0
+ for(const [group,names] of fxGroups)select+='<optgroup label="'+group+'">'+names.map(n=>'<option value="'+i+'" '+(e.kind===i++?'selected':'')+'>'+esc(n)+'</option>').join('')+'</optgroup>'
+ const frameBox=(id,v)=>'<input type="number" required min="0" max="'+doc.frames+'" id="'+id+'" value="'+v+'">'
+ form(old?'Edit effect':'Add effect','<div class="fxGrid"><div class="effectView"><canvas id="effectPreview" width="640" height="360"></canvas><div class="row"><button type="button" id="pauseFx" aria-label="Pause preview">'+ico('Pause',15)+'</button><input id="fxSlider" aria-label="Preview frame" type="range" min="0" max="1000" value="0"><small id="fxTime"></small></div><p id="fxNote"></p></div><div class="fxFields">'+field('Effect','<select id="fxKind">'+select+'</select>')+pair(field('Start frame',frameBox('fxStart',e.a)),field('End frame',frameBox('fxEnd',e.b)))+pair('<button type="button" class="light" id="nextKey">To next key</button>','<button type="button" class="light" id="useCut">At scene cut</button>')+field('Easing','<select id="fxEase">'+opt(['Smooth','Linear','Ease in','Ease out'],e.easing)+'</select>')+'<div id="zoomSettings">'+field('Zoom %','<input type="number" id="fxZoom" value="'+e.level+'" min="101" max="400">')+'<label class="row" id="holdRow"><input type="checkbox" id="fxHold" '+(e.hold?'checked':'')+'>Hold until next effect</label></div></div></div><div role="status" id="effectError"></div>'+(old?'<button class="light" type="button" id="deleteFX">Remove effect</button>':''),old?'Save changes':'Apply effect',()=>{
+  if(!update())return
+  before();doc.effects??=[]
+  if(old)doc.effects.splice(index,1)
+  doc.effects.push({...e});doc.effects.sort((x,y)=>x.a-y.a)
+  frame=e.a;fxFrames=null;dismiss();changed();$('tracks').scrollTop=0
+ },'fxModal')
+ const cv=$('effectPreview'),A=picture(cv.width,cv.height),B=picture(cv.width,cv.height)
+ let start=performance.now(),moving=true,valid=false,cacheKey='',last=0
+ const paint=u=>{
+  if(!valid)return
+  const f=Math.round(e.a+(e.b-e.a)*u)
+  if(asFx(e).group==='Camera')renderBase(cv,f,cameraAt(f,e))
+  else transition(cv.getContext('2d'),A,B,e,effectRatio(e,f))
+  $('fxSlider').value=Math.round(1000*u);$('fxTime').textContent='F '+f
+ }
+ function update(){
+  e.a=+$('fxStart').value;e.b=+$('fxEnd').value;e.kind=+$('fxKind').value;e.level=clamp(+$('fxZoom').value||155,101,400);e.easing=+$('fxEase').value
+  const camera=asFx(e).group==='Camera',hold=asFx(e).k<9&&camera
+  e.hold=hold&&$('fxHold').checked
+  $('zoomSettings').hidden=!camera;$('holdRow').hidden=!hold
+  $('fxZoom').disabled=!camera
+  $('nextKey').disabled=!next(e.a);$('useCut').disabled=!cuts.length
+  $('fxNote').textContent=camera?'Zoom changes the exported view. Characters and props keep moving.':'Blends the two endpoint frames. To change backgrounds, put the cut inside this interval.'
+  valid=Number.isInteger(e.a)&&Number.isInteger(e.b)&&e.a>=0&&e.b<=doc.frames&&e.b>e.a
+  const overlaps=doc.effects?.find((s,j)=>j!==index&&s.a<e.b&&s.b>e.a)
+  const error=!valid?'Set the end after the start, within frames 0–'+doc.frames+'.':overlaps?'Overlaps '+asFx(overlaps).name+' (frames '+overlaps.a+'–'+overlaps.b+'). Change the range or edit its timeline block.':''
+  $('effectError').textContent=error
+  if(valid&&!camera&&cacheKey!==e.a+'-'+e.b){
+   renderBase(A,e.a);renderBase(B,e.b);cacheKey=e.a+'-'+e.b
+  }
+  start=performance.now();paint(moving?0:+$('fxSlider').value/1000)
+  return !error
+ }
+ $('fxKind').onchange=()=>{$('fxHold').checked=+$('fxKind').value<9;update()}
+ for(const id of ['fxZoom','fxStart','fxEnd','fxEase','fxHold'])$(id).oninput=update
+ $('nextKey').onclick=()=>{$('fxEnd').value=next(e.a);update()}
+ $('useCut').onclick=()=>{
+  const cut=cuts.find(c=>c>=e.a)??cuts.at(-1)
+  $('fxStart').value=Math.max(0,cut-Math.floor(doc.fps/2));$('fxEnd').value=Math.min(doc.frames,cut+Math.ceil(doc.fps/2));update()
+ }
+ if(old)$('deleteFX').onclick=()=>{before();doc.effects.splice(index,1);fxFrames=null;dismiss();changed()}
+ function setPlaying(on){
+  moving=on;start=performance.now()
+  $('pauseFx').innerHTML=ico(on?'Pause':'Play',15);$('pauseFx').setAttribute('aria-label',on?'Pause preview':'Play preview')
+ }
+ $('pauseFx').onclick=()=>setPlaying(!moving)
+ $('fxSlider').oninput=e=>{setPlaying(false);paint(e.target.value/1000)}
+ function tick(t){
+  if(!cv.isConnected)return
+  if(moving&&valid&&t-last>33){
+   const span=clamp((e.b-e.a)/doc.fps*1000,600,6000)
+   paint(clamp(((t-start)%(span+600)-260)/span,0,1));last=t
+  }
+  requestAnimationFrame(tick)
+ }
+ update();requestAnimationFrame(tick)
+}
+// Editable short for first-time users. Its seven audio layers use the same bank as Audio > SFX.
+async function motionDemo(){
+ const demo=example(true),back=demo.layers[0]
+ demo.frames=264;demo.title='Lakeside delivery'
+ back.k[0].set=0;back.name='Scenes'
+ const template=JSON.stringify(normalizeScene(lakeSample))
+ const id=sceneShelf.find(k=>JSON.stringify(media.get(k)?.scene)===template)||await sceneAsset(lakeSample)
+ if(!sceneShelf.includes(id))sceneShelf.unshift(id)
+ back.k[113]={...neutral,set:id,...sceneDefaults(id)}
+ const house=make('prop','Hillside cottage',{ref:18,rig:propDefaults(18),end:112,k:{},color:cols[1]})
+ for(const [f,door] of [[0,0],[16,0],[46,100],[69,100],[87,0]])house.k[f]={...neutral,x:695,y:583,size:170,door}
+ const car=make('prop','Citrus car',{ref:20,rig:{...propDefaults(20),color:'#f5ac34'},start:113,k:{},color:cols[2]})
+ for(const [f,x] of [[113,50],[124,230],[176,658],[197,780],[217,829],[264,1560]])car.k[f]={...neutral,x,y:622,ease:1,size:100}
+ demo.layers.unshift(car,house)
+ const fx=(a,b,name,level=160,hold=false)=>({a,b,kind:effectList.findIndex(f=>f.name===name),level,easing:0,hold})
+ demo.effects=[fx(5,46,'Zoom in · Center',145,true),fx(65,90,'Zoom out · Center',145),fx(101,124,'Circle'),fx(140,190,'Zoom in · Bottom',134,true),fx(201,234,'Zoom out · Bottom',134)]
+ for(const [start,name,v,volume] of [[13,'Latch click',3,36],[16,'Door opening',0,32],[75,'Door closing',0,48],[101,'Wide swoosh',1,36],[120,'Car engine',6,42],[186,'Car horn',5,25],[212,'Car passing',0,37]]){
+  const src=getSynth(recipes.findIndex(r=>r.title===name)*10+v)
+  demo.layers.splice(-1,0,make('audio',media.get(src).name,{src,start,target:'',effect:true,volume,color:cols[5]}))
+ }
+ return demo
+}
+
+</script>
+
+<script>
 // studio.js
 'use strict'
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -1907,12 +2868,13 @@ const opt=(arr,v)=>arr.map((s,i)=>'<option value="'+i+'" '+(i===v?'selected':'')
 const field=(s,html)=>'<label class="field">'+s+html+'</label>'
 const pair=(a,b)=>'<div class="pair">'+a+b+'</div>'
 const sep='<i></i>',flex='<b></b>',body=document.body
-const cats={Characters:'UsersRound',Scenes:'Image',Props:'Boxes',Text:'Type',Audio:'AudioLines',Uploads:'UploadCloud'}
-let category='Characters',filter='All',opened=new Set(['Transform','Motions','Dialogue','Scene','Scene motion','Text']),msg,clipboard,drag=null,handles=[],width=0,scrub,editor=null
-const fileOptions=[['rename','Pencil','Rename project'],['settings','Settings2','Project settings'],['new','FilePlus','New animation'],['sample','Frame','Load park scene'],['open','FolderOpen','Open project'],['save','Save','Download project'],['guide','CircleHelp','Studio guide']]
+const cats={Characters:'UsersRound',Scenes:'Image',Props:'Boxes',Text:'Type',Audio:'AudioLines',Effects:'Wand2',Uploads:'UploadCloud'}
+let category='Characters',filter='All',opened=new Set(['Prop motion','Sound effect','Transform','Motions','Dialogue','Scene','Scene motion','Text']),msg,clipboard,drag=null,handles=[],width=0,scrub,editor=null
+const fileOptions=[['rename','Pencil','Rename project'],['settings','Settings2','Project settings'],['new','FilePlus','New animation'],['sample','Frame','Load park scene'],['demoFX','Wand2','Load props & FX demo'],['open','FolderOpen','Open project'],['save','Save','Download project'],['guide','CircleHelp','Studio guide']]
 const orders=[['front','ArrowUpToLine','Bring to front'],['up','MoveUp','Move forward'],['down','MoveDown','Move backward'],['bottom','ArrowDownToLine','Send to back']]
 function notify(text){clearTimeout(msg);$('notice').textContent=text;$('notice').hidden=false;msg=setTimeout(()=>$('notice').hidden=true,3100)}
 function dialog(title,content,cls=''){
+ stopAudition()
  pause();let d=$('dialog')
  d.className=cls;d.innerHTML='<div class="heading"><h2 class="cut">'+esc(title)+'</h2>'+btn('close','X','Close')+'</div>'+content
  if(!d.open)d.showModal()
@@ -1948,7 +2910,7 @@ function thumb(cv,l){
   }else if(l.type==='scene'){
    let p=state(l);ctx.scale(w/1280,h/720);setArt(p.set,320,p,0)
   }else if(l.type==='prop'){
-   box(0,0,w,h,'#f3f4f9');let [x,y]=dims[l.ref],s=Math.min(w*.85/x,h*.82/y);placed(l.ref,w/2,h*.5+y*.5*s,s)
+   box(0,0,w,h,'#f3f4f9');let [x,y]=objectSize(l),s=Math.min(w*.85/x,h*.82/y);save(w/2,h*.5+y*.5*s,0,s);drawObject(l,{...neutral,door:0},0);restore()
   }
  })
 }
@@ -1958,7 +2920,14 @@ function library(){
  $('rail').innerHTML=Object.entries(cats).map(([s,k])=>btn('cat-'+s,k,s,s===category&&!body.classList.contains('noLib')?'on':'',s,22)).join('')
  let s='<div class="heading"><h2>'+category+'</h2>'+btn('hideLib','PanelLeftClose','Close library','','',17)+'</div>'
  let char=category==='Characters',sc=category==='Scenes'
- if(char||sc||category==='Props'){
+ if(category==='Effects')return effectGallery(s)
+ if(category==='Audio')return soundLibrary(s)
+ if(category==='Props'){
+  s+='<label class="search">'+ico('Search',17)+'<input id="search" aria-label="Search props" placeholder="Search props"></label><div class="chips">'+['All','Animated','Imported'].map(k=>btn('filter-'+k,null,k,k===filter?'on':'',k)).join('')+'</div>'
+  $('library').innerHTML=s+'<div class="scroller" id="items"></div><div class="artist sceneActions">'+btn('propImport','Upload','Import prop','primary','Import prop',15)+btn('propDrive','CloudCheck','Google Drive props','light','Drive',15)+'</div>'
+  $('search').oninput=tiles;tiles();return
+ }
+ if(char||sc){
   s+='<label class="search">'+ico('Search',17)+'<input id="search" aria-label="Search library" placeholder="Search '+category.toLowerCase()+'"></label>'
   if(char||sc)s+='<div class="chips '+(sc?'sceneFilters':'')+'">'+(char?['All','People','Animals']:['All','Indoor','Outdoor','Imported']).map(k=>btn('filter-'+k,null,k,k===filter?'on':'',k)).join('')+'</div>'
   $('library').innerHTML=s+'<div class="scroller" id="items"></div>'+(char?'<div class="artist">'+btn('uploadCast','Upload','Upload character','wide primary','Upload character',16)+btn('creator','UserRoundPlus','Create character','on','Create',15)+btn('drive','CloudCheck','Google Drive','light','Drive',15)+'</div>':sc?'<div class="artist sceneActions">'+btn('background','Upload','Import scene','primary','Import scene',15)+btn('sceneDrive','CloudCheck','Google Drive scenes','light','Drive',15)+'</div>':'')
@@ -1966,13 +2935,13 @@ function library(){
  }
  let panel=''
  if(category==='Text')panel='<textarea id="caption" style="height:92px;padding:10px" maxlength="400" placeholder="Type your text"></textarea>'+btn('text','Plus','Add text','primary','Add text')+'<p>Style your text in the inspector and animate it with keyframes.</p>'
- if(category==='Uploads')panel=btn('uploadCast','UsersRound','Upload character','on','Upload character')+btn('image','Image','Add picture','primary','Add picture')+btn('background','Upload','Import scene','light','Import scene')+'<p>Use a PNG, JPG or WebP. Pictures move as one layer. Backdrops fill the stage from the playhead.</p>'
- if(category==='Audio')panel=btn('audio','AudioLines','Import audio','primary','Import audio')+btn('testVoice','Play','Try sample voice','light','Try sample voice')+'<p>Select a character before adding dialogue. Set the mouth to Auto for lip sync.</p><p>For ambience, select No character under Dialogue.</p>'
+ if(category==='Uploads')panel=btn('propImport','Boxes','Import prop','light','Import prop')+btn('soundImport','Volume2','Import sound effect','light','Import SFX')+btn('uploadCast','UsersRound','Upload character','on','Upload character')+btn('image','Image','Add picture','primary','Add picture')+btn('background','Upload','Import scene','light','Import scene')+'<p>Use a PNG, JPG or WebP. Pictures move as one layer. Backdrops fill the stage from the playhead.</p>'
  $('library').innerHTML=s+'<div class="controls scroller">'+panel+'</div>'
 }
 function tiles(){
  const q=$('search').value.toLowerCase().trim()
  if(category==='Scenes')return sceneTiles(q)
+ if(category==='Props')return propGallery(q)
  const char=category==='Characters',list=char?[...catalog,...cast.map((_,i)=>look(i))]:props
  let html=list.map((s,i)=>{
   let name=char?s.name:s,animal=char&&[4,7,11,13].includes(s.head)
@@ -2057,9 +3026,12 @@ function inspector(){
  if(l.locked)html+='<div class="controls">'+btn('unlock','Lock','Unlock layer','light','Unlock layer')+'</div>'
  else if(l.type==='scene'){
   html+=scenePicker(p)
+ }else if(l.type==='audio'&&l.effect){
+  html+=section('Sound effect','Volume2',num('start','Start',l.start/doc.fps,0,doc.frames/doc.fps,'s','l')+num('volume','Volume',l.volume,0,150,'%','l')+btn('listenTrack','Play','Preview this sound','on','Preview sound',15)+btn('downloadSound','Download','Download original sound','light','Download sound',15)+'<p>This sound has its own track. It does not control lip sync.</p>')
  }else if(l.type==='audio'){
   html+=section('Dialogue','AudioLines',field('Lip sync with','<select data-l="target"><option value="">No character</option>'+doc.layers.filter(a=>a.type==='actor').map(a=>'<option value="'+a.id+'" '+(a.id===l.target?'selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select>')+num('start','Start',l.start/doc.fps,0,doc.frames/doc.fps,'s','l')+num('volume','Volume',l.volume,0,150,'%','l')+'<p>Use Auto mouth for movement based on volume and tone. Adjust individual shapes under Face & lips.</p>')
  }else{
+  if(l.type==='prop')html+=propControls(l,p)
   if(l.type==='text')html+=section('Text','Type',field('Content','<input data-l="text" maxlength="400" value="'+esc(l.text)+'">')+field('Font','<select data-l="font">'+['Arial','Georgia','Impact','monospace','cursive','system-ui'].map(s=>'<option '+(l.font===s?'selected':'')+'>'+s+'</option>').join('')+'</select>')+pair(num('size','Size',l.size,10,400,'','l'),'<input type="color" aria-label="Text color" data-l="fill" value="'+esc(l.fill)+'">')+['bold','outline'].map(k=>'<label class="row"><input type="checkbox" data-l="'+k+'" '+(l[k]?'checked':'')+'>'+k+'</label>').join(''))
   html+=section('Transform','Move',pair(num('x','X',p.x,-5000,6666),num('y','Y',p.y,-5000,6666))+pair(num('size','Maximize2',p.size,2,800,'%'),num('spin','RotateCw',p.spin,-3000,3000,'°')))
   if(l.type==='actor'){
@@ -2132,8 +3104,11 @@ function overlay(){
  let ov=$('overlay'),w=$('paper').getBoundingClientRect().width/1280,d=devicePixelRatio||1,l=current()
  drawing(ov);ctx.clearRect(0,0,ov.width,ov.height);handles=[]
  if(playing||!w||!l||l.locked||!visible(l)||['scene','audio'].includes(l.type))return
+ const fx=effectAt(frame);if(fx&&asFx(fx).group!=='Camera'&&frame>fx.a&&frame<fx.b)return
  let p=state(),[x,y,b,h]=bounds(l,p),v='#7044ee'
- save(40*d,40*d,0,w*d)
+ const camera=cameraAt(frame)
+ save(40*d+camera.x*w*d,40*d+camera.y*w*d,0,w*d*camera.z)
+ w*=camera.z
  function point(id,pt,r=4,round=false){
   handles.push({id,pt});ctx.beginPath()
   if(round)ctx.arc(...pt,r/w,0,2*pi)
@@ -2156,8 +3131,8 @@ function overlay(){
  }
  restore()
 }
-function coords(e){let r=$('paper').getBoundingClientRect();return [(e.clientX-r.left)*1280/r.width,(e.clientY-r.top)*720/r.height]}
-function grab(pt){return handles.find(h=>dist(pt,h.pt)<11*1280/$('paper').getBoundingClientRect().width)}
+function coords(e){let r=$('paper').getBoundingClientRect();const {z,x,y}=cameraAt(frame);return [((e.clientX-r.left)*1280/r.width-x)/z,((e.clientY-r.top)*720/r.height-y)/z]}
+function grab(pt){return handles.find(h=>dist(pt,h.pt)*cameraAt(frame).z<11*1280/$('paper').getBoundingClientRect().width)}
 function hit(pt){
  return doc.layers.find(l=>{
   if(!visible(l)||l.locked||['audio','scene'].includes(l.type))return false
@@ -2167,6 +3142,8 @@ function hit(pt){
 }
 $('space').onpointerdown=e=>{
  pause();shutPanels()
+ const fx=effectAt(frame)
+ if(fx&&asFx(fx).group!=='Camera'&&frame>fx.a&&frame<fx.b)return notify('Move to the first or last frame to edit this transition.')
  let pt=coords(e),id=grab(pt)?.id
  if(mode!=='pan'&&!id){
   let l=hit(pt);active=l?.id;selectedKey=false;refresh();if(!l)return
@@ -2192,7 +3169,7 @@ function zoomBy(f){if(f)zoom=clamp(zoom*f,.3,3);else{zoom=1;panX=panY=0}bar();la
 $('space').onwheel=e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoomBy(e.deltaY>0?.9:1.1)}}
 function transport(){
  $('timeTools').innerHTML='<h2>Timeline</h2>'+btn('add','Plus','Add layer')+sep+
- '<div class="cluster">'+btn('first','SkipBack','First frame','','',16)+btn('prev','StepBack','Previous frame','','',16)+btn('play',playing?'Pause':'Play','Play / pause (Space)','primary','',15)+btn('next','StepForward','Next frame','','',16)+btn('last','SkipForward','Last frame','desktop','',16)+'</div><div id="clock"></div>'+btn('loop','Repeat','Loop playback',loop?'on desktop':'desktop','',17)+flex+btn('key','DiamondPlus','Insert keyframe (K)','light','Keyframe',16)+btn('keys','ChevronDown','Keyframe options','','',15)+sep+
+ '<div class="cluster">'+btn('first','SkipBack','First frame','','',16)+btn('prev','StepBack','Previous frame','','',16)+btn('play',playing?'Pause':'Play','Play / pause (Space)','primary','',15)+btn('next','StepForward','Next frame','','',16)+btn('last','SkipForward','Last frame','desktop','',16)+'</div><div id="clock"></div>'+btn('loop','Repeat','Loop playback',loop?'on desktop':'desktop','',17)+flex+btn('openFX','Wand2','Add animation effect','light','FX',16)+btn('key','DiamondPlus','Insert keyframe (K)','light','Keyframe',16)+btn('keys','ChevronDown','Keyframe options','','',15)+sep+
  btn('settings','Clock3','Duration and frame rate','desktop',doc.fps+' fps',15)+
  '<div class="cluster zoom">'+btn('less','ZoomOut','Zoom timeline out','','',16)+'<input type="range" id="tz" aria-label="Timeline zoom" min="1" max="15" step=".25" value="'+trackZoom+'">'+btn('moreZoom','ZoomIn','Zoom timeline in','','',16)+'</div>'
  $('tz').oninput=e=>{trackZoom=+e.target.value;tracks()};timer()
@@ -2208,6 +3185,10 @@ function tracks(){
   html+='<i style="left:'+x+'px;height:'+(j%5?5:9)+'px"></i>'
  }
  html+='</div>'
+ if(doc.effects?.length){
+  names+='<div class="fxName">'+ico('Wand2',17)+'Effects'+flex+btn('openFX','Plus','Add effect','','',15)+'</div>'
+  html+='<div class="lane fxLane">'+doc.effects.map((e,i)=>e.a>=doc.frames?'':'<button data-do="editFX-'+i+'" title="'+esc(asFx(e).name+' · '+e.a+'–'+e.b)+'" style="left:'+px(e.a)+'px;width:'+Math.max(4,px(Math.min(doc.frames,e.b))-px(e.a))+'px"><span>'+esc(asFx(e).name)+'</span></button>').join('')+'</div>'
+ }
  for(let l of doc.layers){
   let on=active===l.id,audio=l.type==='audio'
   names+='<div data-id="'+l.id+'" class="'+(on?'on':'')+'">'+avatar(l)+'<span class="cut">'+esc(l.name)+'</span>'+flex+btn('eye-'+l.id,l.hidden?'EyeOff':'Eye','Toggle visibility or mute','','',15)+btn('lock-'+l.id,l.locked?'Lock':'LockOpen','Lock or unlock layer','','',14)+'</div>'
@@ -2242,6 +3223,7 @@ $('names').onclick=e=>{
 }
 const atCursor=e=>boundFrame((e.clientX-$('lanes').getBoundingClientRect().left-16)*doc.frames/width)
 $('lanes').onpointerdown=e=>{
+ if(e.target.closest('button'))return
  pause();shutPanels();let el=e.target.closest('[data-f]'),id=e.target.closest('[data-id]')?.dataset.id
  if(id)active=id
  selectedKey=!!el;seek(el?+el.dataset.f:atCursor(e))
@@ -2269,11 +3251,12 @@ function settings(){
   let fps=+$('fps').value,ratio=fps/doc.fps
   before();doc.title=$('projectName').value.trim()||doc.title;doc.fps=fps;doc.frames=Math.round(+$('sec').value*fps)
   for(let l of doc.layers){l.start=Math.round(l.start*ratio);if(l.end!=null)l.end=Math.round(l.end*ratio);l.k=Object.fromEntries(Object.entries(l.k).map(([t,p])=>[Math.round(+t*ratio),p]))}
+  if(doc.effects)doc.effects=doc.effects.map(e=>({...e,a:Math.round(e.a*ratio),b:Math.round(e.b*ratio)})).filter(e=>e.b>e.a)
   frame=boundFrame(frame*ratio);dismiss();changed()
  })
 }
 function guide(){
- dialog('Studio guide','<div class="form"><h3>Build a shot</h3><p>Click a character or prop to add it at the playhead. Choose Create to design a character, or Upload character to import one. Download a reusable file from the character menu. Drive opens the optional shared library. In Scenes, use Import scene for pictures, .scene.json files or backgrounds from a project. Click Drive to browse shared scenes. Select a background and choose Download to save it with its effects. Scenes change at the playhead. Select a background layer to control birds, wind and ambient motion. Press Space to see the movement.</p><h3>Pose a character</h3><p>Select View or Face above Transform for angles and expressions. Walk and Run use a side view automatically. Choose Left or Right before adding a motion to set its direction. Drag to move. Use corners to resize and the top handle to rotate. Select Pose (B) to drag the wrists, elbows, feet, knees, head or hips. Press V to return to selection. Open Arms & hands to choose a gesture or edit each finger. Two custom hand keyframes animate the fingers between poses.</p><h3>Animate</h3><p>Move the playhead and edit a pose to make a keyframe. Drag a diamond to change its timing. K inserts a pose. The menu beside Keyframe lets you copy or delete it. Motion presets replace keys within their interval.</p><h3>Voice and export</h3><p>Select a character before importing dialogue. Auto estimates mouth shapes from sound. Override them under Face & lips and set Auto on a later key to resume. Choose Export for a WebM video or a single PNG.</p><h3>Shortcuts</h3><p>Space plays or pauses. Left and right step by frame. Ctrl Z undoes. Ctrl D duplicates. Ctrl S downloads the project with its media. F toggles focus mode.</p><small>This browser stores one draft. Download your project before clearing site data or switching devices.</small></div>')
+ dialog('Studio guide','<div class="form"><h3>Build a shot</h3><p>Click a character or prop to add it at the playhead. Choose Create to design a character, or Upload character to import one. Download a reusable file from the character menu. Drive opens the optional shared library. In Scenes, use Import scene for pictures, .scene.json files or backgrounds from a project. Click Drive to browse shared scenes. Select a background and choose Download to save it with its effects. Scenes change at the playhead. Select a background layer to control birds, wind and ambient motion. Press Space to see the movement.</p><h3>Props and sound</h3><p>Choose House or Car in Props. Set a duration and choose Open door or Drive in Prop motion. Use Import prop for artwork or an animated prop file. In Audio, preview an effect and click + to add it. Open Voice for dialogue.</p><h3>Transitions</h3><p>Choose Effects for a live camera zoom or transition. Select the first and last frames. At scene cut centers the effect on a background change. Click a timeline effect to edit or remove it.</p><h3>Pose a character</h3><p>Select View or Face above Transform for angles and expressions. Walk and Run use a side view automatically. Choose Left or Right before adding a motion to set its direction. Drag to move. Use corners to resize and the top handle to rotate. Select Pose (B) to drag the wrists, elbows, feet, knees, head or hips. Press V to return to selection. Open Arms & hands to choose a gesture or edit each finger. Two custom hand keyframes animate the fingers between poses.</p><h3>Animate</h3><p>Move the playhead and edit a pose to make a keyframe. Drag a diamond to change its timing. K inserts a pose. The menu beside Keyframe lets you copy or delete it. Motion presets replace keys within their interval.</p><h3>Voice and export</h3><p>Select a character before importing dialogue. Auto estimates mouth shapes from sound. Override them under Face & lips and set Auto on a later key to resume. Choose Export for a WebM video or a single PNG.</p><h3>Shortcuts</h3><p>Space plays or pauses. Left and right step by frame. Ctrl Z undoes. Ctrl D duplicates. Ctrl S downloads the project with its media. F toggles focus mode.</p><small>This browser stores one draft. Download your project before clearing site data or switching devices.</small></div>')
 }
 function run(id,el){
  if(id==='close')return dismiss()
@@ -2281,6 +3264,12 @@ function run(id,el){
  if(id==='loop'){loop=!loop;transport();return}
  pause()
  let l=current(),[a,b,j]=id.split('-')
+ if(id!=='listenTrack')stopAudition()
+ if(a==='fxPick')return editEffect(+b)
+ if(a==='editFX')return editEffect(0,+b)
+ if(a==='motionProp')return propAction(b)
+ if(a==='putProp')return placeObject(propShelf[+b])
+ if(a==='forgetProp'||a==='forgetSound')return forgetExtra(a==='forgetProp',+b)
  if(a==='cat'){
   let same=category===b&&!body.classList.contains('noLib')
   body.classList.toggle('noLib',same);if(innerWidth<=800)body.classList.add('noRight')
@@ -2293,7 +3282,7 @@ function run(id,el){
   let i=+b
   if(category==='Characters')return placeActor(i<catalog.length?catalog[i]:look(i-catalog.length))
   if(category==='Scenes')return sceneChange(i)
-  return add(make('prop',props[i],{ref:i}))
+  return add(make('prop',props[i],{ref:i,rig:propDefaults(i)},{size:100}))
  }
  if(a==='fold'){
   let title=id.slice(5);opened.has(title)?opened.delete(title):opened.add(title);inspector()
@@ -2312,11 +3301,28 @@ function run(id,el){
  }
  switch(id){
  case 'file':return menu(el,fileOptions)
+ case 'openFX':return editEffect()
+ case 'propImport':return importDialog('prop')
+ case 'soundImport':return importDialog('sound')
+ case 'editParts':return editParts()
+ case 'saveObject':return download(new Blob([JSON.stringify(propPack(l))],{type:'application/json'}),'.prop.json',l.name)
+ case 'propDrive':return driveLibrary('prop')
+ case 'soundDrive':return driveLibrary('sound')
+ case 'listenTrack':return auditionBuffer(sounds.get(l.src).buffer,el)
+ case 'downloadSound':{
+  const a=media.get(l.src),name=a.generated?a.name+'.wav':a.name
+  fetch(a.data).then(r=>r.blob()).then(blob=>download(blob,'',name));return
+ }
  case 'undo':case 'redo':return historyMove(id==='undo')
  case 'settings':return settings()
  case 'guide':return guide()
  case 'save':return download(new Blob([JSON.stringify(bundle())],{type:'application/json'}),'.celroom.json')
  case 'open':return choose('.json,application/json',async f=>{await restoreProject(JSON.parse(await f.text()));notify('Project restored')})
+ case 'demoFX':return form('Load Lakeside delivery?','<p>Preview a moving car, a hinged door, seven sound clips and five camera or transition effects. This replaces the current draft. Your imported library stays on this device.</p>'+btn('save','Save','Download current project','light','Download current project'),'Load demo',async()=>{
+  const node=$('form');node.querySelector('[type=submit]').disabled=true
+  try{const demo=await motionDemo();if(node.isConnected){dismiss();loadProject(demo);queueSave()}}
+  catch(err){node.querySelector('[type=submit]').disabled=false;node.querySelector('p').textContent=err.message}
+ })
  case 'new':case 'sample':return form(id==='new'?'Start a new animation?':'Load the park scene?','<p>This replaces this browser’s current draft. Your custom characters and imported scenes stay in the library.</p>'+btn('save','Save','Download current project','light','Download current project'),id==='new'?'Create project':'Load sample',()=>{dismiss();loadProject(example(id==='new'));queueSave()})
  case 'name':case 'rename':{
   let o=id==='name'?l:doc,k=id==='name'?'name':'title'
